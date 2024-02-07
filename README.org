@@ -1258,7 +1258,21 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 
     (general-nmap
       :keymaps 'mu4e-headers-mode-map
-      "q" 'mu4e-headers-quit-buffer))
+      "RET" 'mu4e-headers-view-message
+      "r" 'mu4e-headers-mark-for-refile
+      "d" 'mu4e-headers-mark-for-delete
+      "x" 'mu4e-mark-execute-all
+      "q" 'mu4e~headers-quit-buffer
+      "C-p" 'mu4e-headers-prev
+      "C-n" 'mu4e-headers-next)
+
+    (general-nmap
+      :keymaps 'mu4e-view-mode-map
+      "r" 'mu4e-view-mark-for-refile
+      "d" 'mu4e-view-mark-for-delete
+      "q" 'mu4e-message-kill-buffer
+      "C-p" 'mu4e-view-headers-prev
+      "C-n" 'mu4e-view-headers-next))
 #+end_src
 
 ** ChatGPT: chatgpt-shell
