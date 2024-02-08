@@ -385,7 +385,7 @@ The command pallete selector is =ivy= with =counsel= shims.
 
 ** Spell checking: flyspell
 
-#+begin_src emacs-lisp :tangle yes
+#+begin_src emacs-lisp
   (defun my-flyspell-save-word ()
     "Save the cursor's word into the spell dictionary."
     (interactive)
@@ -491,7 +491,7 @@ Features used:
   - =ox-hugo=
   - =org-rifle=
 
-*** Org Keybindings
+*** Org keybindings
 
 Define keybindings for org mode.
 
@@ -531,6 +531,7 @@ Define keybindings for org mode.
       :prefix ", e"
       "e" 'org-edit-special
       "t" 'org-babel-tangle
+      "b" 'org-babel-execute-buffer
       ;; org export (ox) keybindings
       "E" 'org-export-dispatch)
 
@@ -617,6 +618,7 @@ Define keybindings for org mode.
         "OKAY(o)"
         "YES(y)"
         "NO(n)")))
+    (org-confirm-babel-evaluate nil)
 
     :config
     (setq my//org-capture-my-todo-file "agenda/mine.org")
@@ -1386,6 +1388,7 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       :keymaps 'mastodon-mode-map
       "C-n" 'mastodon-tl--goto-next-item
       "C-p" 'mastodon-tl--goto-prev-item
+      "RET" 'mastodon-tl--thread
       "q" 'mastodon-kill-all-buffers
       "g u" 'mastodon-tl--update)
 
