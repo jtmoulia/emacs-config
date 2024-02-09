@@ -508,6 +508,11 @@ Define keybindings for org mode.
   (defun my-setup-org-keybindings ()
     (evil-set-initial-state 'org-agenda-mode 'motion)
 
+    ;; global keybindings
+    (general-nmap
+      :prefix "SPC o"
+      "l" 'org-store-link)
+
     ;; org mode top-level bindings
     (general-nmap
       :keymaps 'org-mode-map
@@ -570,6 +575,14 @@ Define keybindings for org mode.
       "s" 'counsel-org-goto
       "<" 'org-promote-subtree
       ">" 'org-demote-subtree)
+
+    ;; org links
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", l"
+      "l" 'org-insert-link
+      "n" 'org-next-link
+      "p" 'org-prev-link)
 
     ;; org search
     (general-nmap
