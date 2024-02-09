@@ -391,9 +391,20 @@ The command pallete selector is =ivy= with =counsel= shims.
     (amx-mode))
 #+end_src
 
-** Spell checking: flyspell
+** Spellchecking: flyspell
+
+Flyspell / aspell are used for spellchecking.
+
+NOTE: Flyspell expects the user's personal dictionary to exist under
+=~/.config/aspell/aspell.en.pws=. It can by symlinked in by running:
+
+#+begin_src sh
+  ln -s /path/to/aspell.en.pws ~/.config/aspell/aspell.en.pws
+#+end_src
 
 #+begin_src emacs-lisp
+  (setq ispell-personal-dictionary "~/.config/aspell/aspell.en.pws")
+
   (defun my-flyspell-save-word ()
     "Save the cursor's word into the spell dictionary."
     (interactive)
@@ -857,8 +868,9 @@ out of hand.
     (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
     :config
     (general-nmap :prefix "C-w"
-      "C-w" #'ace-window
-      "w" #' ace-window))
+      "C-w" 'ace-window
+      "w" 'ace-window
+      "C" 'ace-delete-window))
 #+end_src
 
 *** Jumping: avy
@@ -1472,9 +1484,5 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 #+END_SRC
 
 * Tasks
-** TODO Fill in avy-window bindings
 ** TODO Setup elfeed-tube for handling youtube feeds
 ** TODO Switch to evil-leader rather than hard-coded =,= / =SPC=
-** TODO Backup flyspell dictionary
-
-I should have an existing flyspell dict in my dotfiles
