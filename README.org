@@ -515,12 +515,12 @@ Define keybindings for org mode.
       "TAB" 'org-cycle
       "< <" 'org-shiftmetaleft
       "> >" 'org-shiftmetaright
-      "C-S-l" 'org-shiftmetaleft
-      "C-S-h" 'org-shiftmetaright
-      "S-l" 'org-shiftleft
-      "S-h" 'org-shiftright
-      "C-h" 'org-metaleft
-      "C-l" 'org-metaright)
+      "C-S-l" 'org-shiftmetaright
+      "C-S-h" 'org-shiftmetaleft
+      "S-l" 'org-shiftright
+      "S-h" 'org-shiftleft
+      "C-h" 'org-metaright
+      "C-l" 'org-metaleft)
 
     ;; org mode leader bindings
     (general-nmap
@@ -570,6 +570,18 @@ Define keybindings for org mode.
       "s" 'counsel-org-goto
       "<" 'org-promote-subtree
       ">" 'org-demote-subtree)
+
+    ;; org search
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", s"
+      "h" 'counsel-org-goto)
+
+    ;; org fragment previews
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", p"
+      "l" 'org-latex-preview)
 
     ;; org-agenda keybindings
     (general-nmap
@@ -673,7 +685,8 @@ Define keybindings for org mode.
     ;; org-babel config
     (org-babel-do-load-languages
      'org-babel-load-languages
-     '((python . t)))
+     '((python . t)
+       (latex . t)))
 
     (my-setup-org-keybindings))
 #+end_src
@@ -722,16 +735,13 @@ Custom agendas are managed using =org-super-agenda=.
                                :and (:tag "mine" :todo ("DONE" "WAIT"))
                                :order 2)))))))))
 
-    (org-super-agenda-mode t)
-    )
+    (org-super-agenda-mode t))
 #+end_src
 
 **** Deft config
 
 #+begin_src emacs-lisp
   (use-package deft
-    :commands (deft)
-    :after general
     :init (my-launchers "n" 'deft)
     :custom
     (deft-recursive t)
@@ -739,6 +749,19 @@ Custom agendas are managed using =org-super-agenda=.
     (deft-directory (expand-file-name "~/Sync/org/notes"))
     :config
     (general-nmap :keymaps 'deft-mode "q" 'kill-this-buffer))
+#+end_src
+
+TODO: is this redundant with denote?
+
+**** Denote note organization
+
+#+begin_src emacs-lisp
+  (use-package denote
+    :init (my-launchers "N" 'denote)
+    :custom
+    ;; TODO: refactor paths to var
+    (denote-directory (expand-file-name "~/Sync/org/notes"))
+    )
 #+end_src
 
 **** Hugo blogging
@@ -753,13 +776,18 @@ Custom agendas are managed using =org-super-agenda=.
       (require 'ox-hugo)))
 #+end_src
 
-*** TODO Org ql config
+*** Org search: helm-org-rifle
 
-Note: I don't currently use org-ql, or, more to the point, know how to
-use it.
+=helm-org-rifle= provides a helm-centric approach to rifling through
+an org file. The eponymous entrypoint is bound in org mode to =, s s=.
 
-#+begin_src emacs-lisp :tangle no
-  (use-package org-ql)
+#+begin_src emacs-lisp
+  (use-package helm-org-rifle
+    :config
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", s"
+      "s" 'helm-org-rifle))
 #+end_src
 
 ** Window Management
@@ -1414,4 +1442,3 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 ** TODO Fill in avy-window bindings
 ** TODO Setup elfeed-tube for handling youtube feeds
 ** TODO Switch to evil-leader rather than hard-coded =,= / =SPC=
-** TODO Set up evil-easy motion
