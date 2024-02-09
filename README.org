@@ -70,6 +70,15 @@ Define variables specific to this configuration.
     "The path to my synchronized directories.")
 #+end_src
 
+** Garbage Collection Tuning
+
+The default =gc-cons-threshold= of 800000 is like 8MB; super
+low. Increase to 100MB:
+
+#+begin_src emacs-lisp
+  (setq gc-cons-threshold (* 1024 1024 100)) ; 100 MiB
+#+end_src
+
 ** Package Management
 
 =straight= handles package management and version pinning.
