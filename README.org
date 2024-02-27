@@ -204,9 +204,18 @@ NOTE: Fira Code must be installed before using.
     (my-set-frame-font))
 #+end_src
 
+Unicode font size configuration etc via =unicode-fonts=
+
+#+begin_src emacs-lisp
+  (use-package unicode-fonts
+    :config
+    (unicode-fonts-setup))
+#+end_src
+
 Icon fonts using =nerd-icons=.
 
-Requires running the command =nerd-icons-install-fonts=.
+NOTE: Requires running the command =nerd-icons-install-fonts=.
+
 
 #+begin_src emacs-lisp
   (use-package nerd-icons)
@@ -593,6 +602,11 @@ Define keybindings for org mode.
       "l" 'org-insert-link
       "n" 'org-next-link
       "p" 'org-prev-link)
+
+    (general-vmap
+      :keymaps 'org-mode-map
+      :prefix ", l"
+      "l" 'org-insert-link)
 
     ;; org search
     (general-nmap
@@ -1474,6 +1488,12 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       "q" 'mastodon-kill-all-buffers
       "g u" 'mastodon-tl--update)
 
+    (general-nmap
+      :keymaps 'mastodon-mode-map
+      :prefix ", g"
+      "u" 'mastodon-tl--update
+      "p" 'mastodon-profile--show-user)
+
     ;; Note: this is a lot of keystrokes for common actions
     (general-nmap
       :keymaps 'mastodon-mode-map
@@ -1486,3 +1506,7 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 * Tasks
 ** TODO Setup elfeed-tube for handling youtube feeds
 ** TODO Switch to evil-leader rather than hard-coded =,= / =SPC=
+** TODO Fix mu4e gmail send password
+** TODO Document setup
+
+- [ ] =nerd-icons=
