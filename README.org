@@ -1427,19 +1427,12 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
     ;; automatically update the elfeed when opened
     (add-hook 'elfeed-search-mode-hook #'elfeed-update)
 
-    ;; (require 'elfeed-tube)
-    ;; ;; load and configure elfeed-tube
-    ;; (elfeed-tube-setup)
-    ;; (define-key elfeed-show-mode-map (kbd "F") 'elfeed-tube-fetch)
-    ;; (define-key elfeed-show-mode-map [remap save-buffer] 'elfeed-tube-save)
-    ;; (define-key elfeed-search-mode-map (kbd "F") 'elfeed-tube-fetch)
-    ;; (define-key elfeed-search-mode-map [remap save-buffer] 'elfeed-tube-save)
-
     (general-nmap
       :keymaps 'elfeed-search-mode-map
       "RET" 'elfeed-search-show-entry
       "q" 'elfeed-search-quit-window
-      "s" 'elfeed-search-live-filter)
+      "s" 'elfeed-search-live-filter
+      "U" 'elfeed-update)
 
     (general-nmap
       :keymaps 'elfeed-show-mode-map
@@ -1461,10 +1454,20 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
     (rmh-elfeed-org-files (list
   			 (expand-file-name "elfeed.org" org-directory)))
     :config
-    (elfeed-org)
+    (elfeed-org))
+#+end_src
 
+*** elfeed-tube
 
-    )
+#+begin_src emacs-lisp :tangle yes
+  (use-package elfeed-tube
+    :config
+    (elfeed-tube-setup))
+
+  ;; (define-key elfeed-show-mode-map (kbd "F") 'elfeed-tube-fetch)
+  ;; (define-key elfeed-show-mode-map [remap save-buffer] 'elfeed-tube-save)
+  ;; (define-key elfeed-search-mode-map (kbd "F") 'elfeed-tube-fetch)
+  ;; (define-key elfeed-search-mode-map [remap save-buffer] 'elfeed-tube-save)
 #+end_src
 
 ** Mastodon
