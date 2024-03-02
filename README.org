@@ -18,6 +18,9 @@ This configuration orchestrates some external packages:
 - Python
   - pyright: Python LSP server
   - jupyter: persistent Python runtime
+- Email
+  - mu
+  - isync
 
 On Arch linux they can be installed using =pikaur= (note some packages
 are in the AUR):
@@ -568,6 +571,12 @@ Define keybindings for org mode.
       ;; org export (ox) keybindings
       "E" 'org-export-dispatch)
 
+    ;; org edit soure mode top-level bindings
+    (general-nmap
+      :keymaps 'org-src-mode-map
+      :prefix ","
+      "c" 'org-edit-src-abort)
+
     ;; org edit soure mode bindings
     (general-nmap
       :keymaps 'org-src-mode-map
@@ -587,7 +596,15 @@ Define keybindings for org mode.
       :prefix ", t"
       "t" 'org-todo)
 
-    ;; org todo keybindings
+    ;; org priority keybindings
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", p"
+      "p" 'org-priority
+      "j" 'org-priority-up
+      "k" 'org-priority-down)
+
+    ;; org header keybindings
     (general-nmap
       :keymaps 'org-mode-map
       :prefix ", h"
@@ -814,6 +831,20 @@ TODO: is this redundant with denote?
       (require 'ox-hugo)))
 #+end_src
 
+*** TODO Org CV: ox-moderncv
+
+=ox-moderncv= provides an org export backend for writing a CV.
+
+[[https://gitlab.com/Titan-C/org-cv][GitLab repo]]; note repo isn't in MELPA.
+
+#+begin_src emacs-lisp :tangle no
+  (use-package ox-moderncv
+    :straight (ox-moderncv :type git
+                           :host gitlab
+                           :repo "Titan-C/org-cv")
+    :init (require 'ox-moderncv))
+#+end_src
+
 *** Org search: helm-org-rifle
 
 =helm-org-rifle= provides a helm-centric approach to rifling through
@@ -854,6 +885,7 @@ out of hand.
             "\\*Org Select\\*"
             "\\*ielm\\*"
             "\\*Python\\*"
+            "\\*tex-shell\\*"
             calendar-mode
             help-mode
             compilation-mode))
@@ -1019,11 +1051,14 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
     :init (setq markdown-command "multimarkdown"))
 #+end_src
 
+** LaTeX
+
 ** Email: mu4e
+
+Email is handled by the =mu= backend and =mu4e= frontend.
 
 #+begin_src emacs-lisp
   (use-package mu4e
-    ;; :custom (mu4e-mu-binary "~/.config/emacs/straight/repos/mu/build/mu/mu")
     :straight (:local-repo "/usr/share/emacs/site-lisp/mu4e"
              :type built-in)
     :ensure nil
@@ -1032,7 +1067,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 
     :config
     (defvar my-mu4e--personal-gmail-all-mail
-      "/gmail/[Gmail].All Mail"
+      "/gmail/[Gmail]/All Mail"
       "The endless email directory for personal gmail.")
 
     (defvar my-mu4e--personal-gmail-archive
@@ -1040,7 +1075,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
       "The endless email directory for personal gmail.")
 
     (defvar my-mu4e--mailing-lists-alist
-      `(((,my-mu4e--personal-gmail-all-mail . "/gmail/[Gmail].Trash")
+      `(((,my-mu4e--personal-gmail-all-mail . "/gmail/[Gmail]/Trash")
          . ("mu-discuss@googlegroups.com"
             "jtmoulia@alum.mit.edu")))
       "List of mailing list addresses and folders where their messages are saved")
@@ -1048,40 +1083,6 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
     (defvar my-mu4e--headers-hide-all-mail
       nil
       "Whether to show `[Gmail].All Mail' in mu4e headers view")
-
-    (cl-defun my-mu4e//get-refile-for-mailing-list
-  	  (msg &optional (mailing-list-alist my-mu4e--mailing-lists-alist))
-  	  "Return the account associated with the provided mailing-list"
-  	  (if mailing-list-alist
-  	      (let ((next-mailing-list (car mailing-list-alist)))
-  		(if (seq-filter (lambda (mailing-list)
-  				  (mu4e-message-contact-field-matches msg :to mailing-list))
-  				(cdr next-mailing-list))
-  		    (car next-mailing-list)
-  		  (my-mu4e//get-refile-for-mailing-list msg (cdr mailing-list-alist))))))
-
-    (defun my-mu4e//refile-folder-function (msg)
-      (let* ((maildir (mu4e-message-field msg :maildir))
-             (subject (mu4e-message-field msg :subject))
-             (mailing-list (my-mu4e//get-refile-for-mailing-list msg)))
-        (cond
-         (mailing-list (car mailing-list))
-         ((string-match "^/gmail" maildir)
-  	my-mu4e--personal-gmail-archive)
-         ;; this is this function . . .
-         (t mu4e-refile-folder)
-         )))
-
-    (defun my-mu4e//trash-folder-function (msg)
-      (let* ((maildir (mu4e-message-field msg :maildir))
-             (subject (mu4e-message-field msg :subject))
-             (mailing-list (my-mu4e//get-refile-for-mailing-list msg)))
-        (cond
-         (mailing-list (cdr mailing-list))
-         ((string-match "^/gmail" maildir) "/gmail/[Gmail].Trash")
-         ;; this is this function . . .
-         (t mu4e-trash-folder)
-         )))
 
     ;; `mu4e-trash-folder' is defined here because it's not working in `:vars' :/
     ;; Luckily, it's the same folder across all contexts.
@@ -1105,12 +1106,12 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
          :vars '((user-mail-address . "jtmoulia@gmail.com")
                  (user-full-name . "Thomas Moulia")
                  (mu4e-inbox-folder . "/gmail/INBOX")
-                 (mu4e-sent-folder . "/gmail/[Gmail].Sent Mail")
-                 (mu4e-drafts-folder . "/gmail/[Gmail].Drafts")
-                 (mu4e-trash-folder . "/gmail/[Gmail].Trash")
+                 (mu4e-sent-folder . "/gmail/[Gmail]/Sent Mail")
+                 (mu4e-drafts-folder . "/gmail/[Gmail]/Drafts")
+                 (mu4e-trash-folder . "/gmail/[Gmail]/Trash")
                  ;; (mu4e-trash-folder . my-mu4e//trash-folder-function)
                  (mu4e-refile-folder . my-mu4e//refile-folder-function)
-                 (mu4e-spam-folder . "/gmail/[Gmail].Spam")
+                 (mu4e-spam-folder . "/gmail/[Gmail]/Spam")
                  (smtpmail-smtp-user . "jtmoulia@gmail.com")
                  (smtpmail-default-smtp-server . "smtp.gmail.com")
                  (smtpmail-smtp-server . "smtp.gmail.com")
@@ -1139,22 +1140,17 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
                  (smtpmail-default-smtp-server . "mail.messagingengine.com")
                  (smtpmail-smtp-server . "mail.messagingengine.com")
                  (smtpmail-stream-type . ssl)
-                 (smtpmail-smtp-service . 465)))
-       ))
+                 (smtpmail-smtp-service . 465)))))
 
 
     (require 'mu4e-contrib)
 
     ;; Configure Vars
     (setq-default
-     ;; mu4e-mu-binary         (-first #'file-exists-p `(,(expand-file-name "~/.guix-home/profile/bin/mu")
-     ;;                                                  ,(expand-file-name "~/.guix-profile/bin/mu")
-     ;;                                                  "/usr/bin/mu"
-     ;;                                                  "/opt/homebrew/bin/mu"))
-     ;; top-level maildir, email fetcher should be configured to save here
+     ;; top-level maildir, mbsync should be configured to save here
      mu4e-root-maildir     "~/.mail"
+     mu4e-get-mail-command  "mbsync gmail"
      mu4e-confirm-quit      nil
-     mu4e-get-mail-command  "~/.local/bin/my-offlineimap"
      mu4e-headers-skip-duplicates t
      mu4e-headers-include-related nil
      mu4e-update-interval   600
@@ -1171,6 +1167,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
      send-mail-function 'smtpmail-send-it
      message-send-mail-function 'smtpmail-send-it
      smtpmail-stream-type 'ssl
+     ;; TODO: fix password to ideally use 1pass
      smtpmail-auth-credentials (expand-file-name "~/.authinfo.gpg")
      ;; smtpmail-queue-mail t
      smtpmail-queue-dir  (expand-file-name "~/.mail/queue/cur"))
@@ -1507,9 +1504,24 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 #+END_SRC
 
 * Tasks
-** TODO Setup elfeed-tube for handling youtube feeds
-** TODO Switch to evil-leader rather than hard-coded =,= / =SPC=
-** TODO Fix mu4e gmail send password
-** TODO Document setup
+** STRT [#C] Setup elfeed-tube for handling youtube feeds
+** TODO [#B] Switch to evil-leader rather than hard-coded =,= / =SPC=
+
+** TODO [#A] Fix mu4e gmail send password
+
+Should use 1pass
+
+** STRT [#A] Configure mu4e to use isync over offlineimap
+
+- [ ] ensure paths are set up correctly
+- [ ] remove pass from config
+
+** TODO Update org TODO / STRT / ETC highlighting a la doom emacs
+
+** TODO [#C] Document out setup
 
 - [ ] =nerd-icons=
+
+** TODO [#C] Investigate adding / learning combobulate for code nav
+** TODO [#C] Spelling shared dictionary
+** TODO [#C] =org-store-link= for mastodon toots / etc
