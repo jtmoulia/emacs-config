@@ -831,20 +831,6 @@ TODO: is this redundant with denote?
       (require 'ox-hugo)))
 #+end_src
 
-*** TODO Org CV: ox-moderncv
-
-=ox-moderncv= provides an org export backend for writing a CV.
-
-[[https://gitlab.com/Titan-C/org-cv][GitLab repo]]; note repo isn't in MELPA.
-
-#+begin_src emacs-lisp :tangle no
-  (use-package ox-moderncv
-    :straight (ox-moderncv :type git
-                           :host gitlab
-                           :repo "Titan-C/org-cv")
-    :init (require 'ox-moderncv))
-#+end_src
-
 *** Org search: helm-org-rifle
 
 =helm-org-rifle= provides a helm-centric approach to rifling through
@@ -1518,7 +1504,7 @@ Should use 1pass
 
 ** TODO Update org TODO / STRT / ETC highlighting a la doom emacs
 
-** TODO [#C] Document out setup
+** TODO [#C] Document out setup commands
 
 - [ ] =nerd-icons=
 
