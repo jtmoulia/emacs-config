@@ -1095,8 +1095,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  (mu4e-sent-folder . "/gmail/[Gmail]/Sent Mail")
                  (mu4e-drafts-folder . "/gmail/[Gmail]/Drafts")
                  (mu4e-trash-folder . "/gmail/[Gmail]/Trash")
-                 ;; (mu4e-trash-folder . my-mu4e//trash-folder-function)
-                 (mu4e-refile-folder . my-mu4e//refile-folder-function)
+                 (mu4e-refile-folder . "/gmail/Archive")
                  (mu4e-spam-folder . "/gmail/[Gmail]/Spam")
                  (smtpmail-smtp-user . "jtmoulia@gmail.com")
                  (smtpmail-default-smtp-server . "smtp.gmail.com")
@@ -1119,8 +1118,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  (mu4e-inbox-folder . "/pocketknife/INBOX")
                  (mu4e-sent-folder . "/pocketknife/INBOX.Sent Items")
                  (mu4e-drafts-folder . "/pocketknife/INBOX.Drafts")
-                 ;; (mu4e-trash-folder . my-mu4e//trash-folder-function)
-                 (mu4e-refile-folder . my-mu4e//refile-folder-function)
+                 (mu4e-refile-folder . "pocketknife/INBOX")
                  (mu4e-spam-folder . "/pocketknife/Junk Mail")
                  (smtpmail-smtp-user . "jtmoulia@pocketknife.io")
                  (smtpmail-default-smtp-server . "mail.messagingengine.com")
@@ -1136,6 +1134,8 @@ Email is handled by the =mu= backend and =mu4e= frontend.
      ;; top-level maildir, mbsync should be configured to save here
      mu4e-root-maildir     "~/.mail"
      mu4e-get-mail-command  "mbsync gmail"
+     ;; required for mbsync
+     mu4e-change-filenames-when-moving t
      mu4e-confirm-quit      nil
      mu4e-headers-skip-duplicates t
      mu4e-headers-include-related nil
@@ -1323,15 +1323,27 @@ Email is handled by the =mu= backend and =mu4e= frontend.
       "r" 'mu4e-headers-mark-for-refile
       "d" 'mu4e-headers-mark-for-delete
       "x" 'mu4e-mark-execute-all
+      "u" 'mu4e-headers-mark-for-unmark
       "q" 'mu4e~headers-quit-buffer
+      "M" 'mu4e-headers-mark-for-something
       "C-p" 'mu4e-headers-prev
       "C-n" 'mu4e-headers-next)
+
+    ;; header mode mark messages
+    (general-nmap
+      :keymaps 'mu4e-headers-mode-map
+      :prefix "m"
+      "a" 'mu4e-headers-mark-all
+      "t" 'mu4e-headers-mark-thread
+      "u" 'mu4e-headers-mark-for-unmark
+      "m" 'mu4e-headers-mark-for-something
+      "R" 'mu4e-headers-mark-for-read)
 
     (general-nmap
       :keymaps 'mu4e-view-mode-map
       "r" 'mu4e-view-mark-for-refile
       "d" 'mu4e-view-mark-for-delete
-      "q" 'mu4e-message-kill-buffer
+      "q" 'evil-window-delete
       "C-p" 'mu4e-view-headers-prev
       "C-n" 'mu4e-view-headers-next))
 #+end_src
