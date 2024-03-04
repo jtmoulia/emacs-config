@@ -1,0 +1,15 @@
+* LaTeX
+
+** [[https://ejenner.com/post/latex-emacs/][Emacs as an amazing LaTeX editor]] (Erik Jenner)
+
+#+BEGIN_QUOTE
+The purpose of this post is to point you towards some great features
+and packages if you’re already using Emacs to edit LaTeX, and to make
+you jealous if you’re using some other editor1.
+#+END_QUOTE
+
+This article largely assumes =AUCTeX= and briefly touches on:
+
+- visualizing \( LaTeX \) equations
+- editing using [[https://github.com/iyefrat/evil-tex][=evil-tex=]]
+- using =calc= to evaluate equations
