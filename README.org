@@ -1344,6 +1344,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
       "r" 'mu4e-view-mark-for-refile
       "d" 'mu4e-view-mark-for-delete
       "q" 'evil-window-delete
+      "x" 'mu4e-view-mark-execute
       "C-p" 'mu4e-view-headers-prev
       "C-n" 'mu4e-view-headers-next))
 #+end_src
@@ -1454,14 +1455,16 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
 
 *** elfeed-tube
 
-#+begin_src emacs-lisp :tangle yes
+#+begin_src emacs-lisp
   (use-package elfeed-tube
     :config
-    (elfeed-tube-setup))
+    (elfeed-tube-setup)
 
-  ;; (define-key elfeed-show-mode-map (kbd "F") 'elfeed-tube-fetch)
+    (general-nmap
+      :keymaps '(elfeed-show-mode-map elfeed-search-mode-map)
+      "F" 'elfeed-tube-fetch))
+
   ;; (define-key elfeed-show-mode-map [remap save-buffer] 'elfeed-tube-save)
-  ;; (define-key elfeed-search-mode-map (kbd "F") 'elfeed-tube-fetch)
   ;; (define-key elfeed-search-mode-map [remap save-buffer] 'elfeed-tube-save)
 #+end_src
 
