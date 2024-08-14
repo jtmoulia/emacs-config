@@ -274,7 +274,10 @@ Greatly increase the disk space limits granted Emacs undo history:
   			     :host github
   			     :repo "emacs-evil/evil-collection")
     :config
-    (evil-set-initial-state 'Info-mode 'normal))
+    (evil-set-initial-state 'Info-mode 'normal)
+    (evil-collection-init))
+
+  ;; NOTE: mu4e keybindings are currently broken !?
 
   ;; Surround: wrap selections with delimiters
   ;; https://github.com/emacs-evil/evil-surround
@@ -546,8 +549,15 @@ Define keybindings for org mode.
       "C-S-h" 'org-shiftmetaleft
       "S-l" 'org-shiftright
       "S-h" 'org-shiftleft
-      "C-h" 'org-metaright
-      "C-l" 'org-metaleft)
+      "M-l" 'org-metaright
+      "M-h" 'org-metaleft)
+
+    ;; org mode top-level bindings
+    (general-imap
+      :keymaps 'org-mode-map
+      ;; keep default TAB behavior, even in normal mode
+      "M-l" 'org-metaright
+      "M-h" 'org-metaleft)
 
     ;; org mode leader bindings
     (general-nmap
@@ -812,7 +822,7 @@ TODO: is this redundant with denote?
 
 #+begin_src emacs-lisp
   (use-package denote
-    :init (my-launchers "N" 'denote)
+    :init (my-launchers "N" 'denote-open-or-create)
     :custom
     ;; TODO: refactor paths to var
     (denote-directory (expand-file-name "~/Sync/org/notes"))
@@ -996,6 +1006,9 @@ Use the souped up ipython as the Python interpreter.
     (setq python-shell-interpreter-args
   	"-i --simple-prompt --InteractiveShell.display_page=True"))
 
+  (when (executable-find "hatch")
+    (setq org-babel-python-command "hatch run python"))
+
   (defun my-open-ipython-poetry-repl ()
     "Open an IPython REPL using poetry."
     (interactive)
@@ -1011,20 +1024,27 @@ workflows, running pyright behind poetry is typically the way to go.
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
                  `((python-mode python-ts-mode) .
-		   ,(eglot-alternatives '("pylsp" "pyls" ("poetry" "run" "pyright-langserver" "--stdio")  ("pyright-langserver" "--stdio") "jedi-language-server")))))
+		   ,(eglot-alternatives '("pylsp" "pyls" ("hatch" "run" "pyright-langserver" "--stdio")  ("pyright-langserver" "--stdio") "jedi-language-server")))))
 #+end_src
 
-Use =emacs-python-pytest= to run pytest from Emacs:
+Use =python-pytest= to run pytest from Emacs:
 
 #+begin_src emacs-lisp
-  (use-package python-pytest
-    :custom
-    (python-pytest-executable "poetry run pytest"))
+  (use-package python-pytest)
 #+end_src
 
-#+begin_src emacs-lisp
-  (use-package jupyter
-    :straight (:build (:not native-compile)))
+=.dir-locals.el= to configure a project to use hatch for pytest and
+ipython.
+
+#+begin_src emacs-lisp :tangle no
+((org-mode . ((org-babel-python-command . "hatch run python")))
+ (python-mode . ((python-pytest-executable . "hatch run pytest")))
+ (nil . ((python-shell-interpreter "hatch run ipython"))))
+#+end_src
+
+  ,#+begin_src emacs-lisp
+    (use-package jupyter
+      :straight (:build (:not native-compile)))
 #+end_src
 
 ** Markdown: markdown-mode
@@ -1052,27 +1072,11 @@ Email is handled by the =mu= backend and =mu4e= frontend.
     (my-launchers "m" 'mu4e)
 
     :config
-    (defvar my-mu4e--personal-gmail-all-mail
-      "/gmail/[Gmail]/All Mail"
-      "The endless email directory for personal gmail.")
-
-    (defvar my-mu4e--personal-gmail-archive
-      "/gmail/[Gmail].Archive"
-      "The endless email directory for personal gmail.")
-
     (defvar my-mu4e--mailing-lists-alist
-      `(((,my-mu4e--personal-gmail-all-mail . "/gmail/[Gmail]/Trash")
+      '((("/gmail/[Gmail]/All Mail" . "/gmail/[Gmail]/Trash")
          . ("mu-discuss@googlegroups.com"
             "jtmoulia@alum.mit.edu")))
       "List of mailing list addresses and folders where their messages are saved")
-
-    (defvar my-mu4e--headers-hide-all-mail
-      nil
-      "Whether to show `[Gmail].All Mail' in mu4e headers view")
-
-    ;; `mu4e-trash-folder' is defined here because it's not working in `:vars' :/
-    ;; Luckily, it's the same folder across all contexts.
-    (setq-default mu4e-trash-folder #'my-mu4e//trash-folder-function)
 
     ;; Configure Contexts
     (setq-default
@@ -1102,6 +1106,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  (smtpmail-smtp-server . "smtp.gmail.com")
                  (smtpmail-stream-type . starttls)
                  (smtpmail-smtp-service . 587)))
+
        ,(make-mu4e-context
          :name "pocketknife"
          :enter-func
@@ -1118,7 +1123,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  (mu4e-inbox-folder . "/pocketknife/INBOX")
                  (mu4e-sent-folder . "/pocketknife/INBOX.Sent Items")
                  (mu4e-drafts-folder . "/pocketknife/INBOX.Drafts")
-                 (mu4e-refile-folder . "pocketknife/INBOX")
+                 (mu4e-refile-folder . "/pocketknife/Archive")
                  (mu4e-spam-folder . "/pocketknife/Junk Mail")
                  (smtpmail-smtp-user . "jtmoulia@pocketknife.io")
                  (smtpmail-default-smtp-server . "mail.messagingengine.com")
@@ -1288,65 +1293,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  ((equal mark 'refile) (mu4e-action-retag-message msg "-\\Inbox"))
                  ((equal mark 'trash) (mu4e-action-retag-message msg "-\\Inbox,-\\Starred"))
                  ((equal mark 'flag) (mu4e-action-retag-message msg "-\\Inbox,\\Starred"))
-                 ((equal mark 'unflag) (mu4e-action-retag-message msg "-\\Starred")))))
-
-    ;; GMail has duplicate messages between All Mail and other directories.
-    ;; This function allows the
-    (defun my-mu4e-headers-toggle-all-mail (&optional dont-refresh)
-      "Toggle whether to hide all mail and re-render"
-      (interactive)
-      (setq my-mu4e--headers-hide-all-mail (not my-mu4e--headers-hide-all-mail))
-      (unless dont-refresh
-        (mu4e-headers-rerun-search)))
-
-    (evil-set-initial-state 'mu4e-main-mode 'normal)
-    (evil-set-initial-state 'mu4e-headers-mode 'normal)
-    (evil-set-initial-state 'mu4e-view-mode 'normal)
-
-    (general-nmap
-      :prefix "SPC m"
-      "m" 'mu4e
-      "s" 'mu4e-search
-      "c" 'mu4e-compose-new
-      "b" 'mu4e-search-bookmark)
-
-    (general-nmap
-      :keymaps 'mu4e-main-mode-map
-      "b" 'mu4e-search-bookmark
-      "q" 'mu4e-quit
-      "c" 'mu4e-compose-new
-      "s" 'mu4e-search)
-
-    (general-nmap
-      :keymaps 'mu4e-headers-mode-map
-      "RET" 'mu4e-headers-view-message
-      "r" 'mu4e-headers-mark-for-refile
-      "d" 'mu4e-headers-mark-for-delete
-      "x" 'mu4e-mark-execute-all
-      "u" 'mu4e-headers-mark-for-unmark
-      "q" 'mu4e~headers-quit-buffer
-      "M" 'mu4e-headers-mark-for-something
-      "C-p" 'mu4e-headers-prev
-      "C-n" 'mu4e-headers-next)
-
-    ;; header mode mark messages
-    (general-nmap
-      :keymaps 'mu4e-headers-mode-map
-      :prefix "m"
-      "a" 'mu4e-headers-mark-all
-      "t" 'mu4e-headers-mark-thread
-      "u" 'mu4e-headers-mark-for-unmark
-      "m" 'mu4e-headers-mark-for-something
-      "R" 'mu4e-headers-mark-for-read)
-
-    (general-nmap
-      :keymaps 'mu4e-view-mode-map
-      "r" 'mu4e-view-mark-for-refile
-      "d" 'mu4e-view-mark-for-delete
-      "q" 'evil-window-delete
-      "x" 'mu4e-view-mark-execute
-      "C-p" 'mu4e-view-headers-prev
-      "C-n" 'mu4e-view-headers-next))
+                 ((equal mark 'unflag) (mu4e-action-retag-message msg "-\\Starred"))))))
 #+end_src
 
 *** Email alerts and counts: mu4e-alert
@@ -1422,20 +1369,6 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
     :config
     ;; automatically update the elfeed when opened
     (add-hook 'elfeed-search-mode-hook #'elfeed-update)
-
-    (general-nmap
-      :keymaps 'elfeed-search-mode-map
-      "RET" 'elfeed-search-show-entry
-      "q" 'elfeed-search-quit-window
-      "s" 'elfeed-search-live-filter
-      "U" 'elfeed-update)
-
-    (general-nmap
-      :keymaps 'elfeed-show-mode-map
-      "q" 'elfeed-search-quit-window
-      "C-n" 'elfeed-show-next
-      "C-p" 'elfeed-show-prev)
-
     (my-launchers "r" #'elfeed))
 #+end_src
 
@@ -1485,9 +1418,18 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       :keymaps 'mastodon-mode-map
       "C-n" 'mastodon-tl--goto-next-item
       "C-p" 'mastodon-tl--goto-prev-item
+      "C-j" 'mastodon-tl--goto-next-item
+      "C-k" 'mastodon-tl--goto-prev-item
       "RET" 'mastodon-tl--thread
+      ;; Top-level quick-bindings. Often repeated in leader bindings
       "q" 'mastodon-kill-all-buffers
-      "g u" 'mastodon-tl--update)
+      "g u" 'mastodon-tl--update
+      "t b" 'mastodon-toot--toggle-boost
+      "t f" 'mastodon-toot--toggle-favourite
+      "t B" 'mastodon-toot--toggle-bookmark
+      "u u" 'mastodon-profile--show-user
+      "u f" 'mastodon-tl--follow-user
+      "u F" 'mastodon-tl--unfollow-user)
 
     (general-nmap
       :keymaps 'mastodon-mode-map
@@ -1495,13 +1437,20 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       "u" 'mastodon-tl--update
       "p" 'mastodon-profile--show-user)
 
-    ;; Note: this is a lot of keystrokes for common actions
     (general-nmap
       :keymaps 'mastodon-mode-map
       :prefix ","
       "t b" 'mastodon-toot--toggle-boost
       "t f" 'mastodon-toot--toggle-favourite
-      "t B" 'mastodon-toot--toggle-bookmark))
+      "t B" 'mastodon-toot--toggle-bookmark)
+
+    ;; Mastodon user interactions
+    (general-nmap
+      :keymaps 'mastodon-mode-map
+      :prefix ","
+      "u u" 'mastodon-profile--show-user
+      "u f" 'mastodon-tl--follow-user
+      "u F" 'mastodon-tl--unfollow-user))
 #+END_SRC
 
 * Tasks
