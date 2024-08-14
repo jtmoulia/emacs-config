@@ -1388,6 +1388,16 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
 
 *** elfeed-tube
 
+To quote from the [[https://github.com/karthink/elfeed-tube?tab=readme-ov-file][source]]:
+
+#+begin_quote
+Elfeed Tube is an Emacs package for a richer, interactive, noise-free
+and fully text-capable interface to your Youtube subscriptions and
+playlists using Elfeed, the RSS feed reader for Emacs. Think of it as
+supercharging Elfeed, or perhaps a taste of what the RSS/Atom protocol
+could have become today if it had continue to evolve.
+#+end_quote
+
 #+begin_src emacs-lisp
   (use-package elfeed-tube
     :config
@@ -1395,10 +1405,10 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
 
     (general-nmap
       :keymaps '(elfeed-show-mode-map elfeed-search-mode-map)
-      "F" 'elfeed-tube-fetch))
+      "F" 'elfeed-tube-fetch)
 
-  ;; (define-key elfeed-show-mode-map [remap save-buffer] 'elfeed-tube-save)
-  ;; (define-key elfeed-search-mode-map [remap save-buffer] 'elfeed-tube-save)
+    (define-key elfeed-show-mode-map [remap save-buffer] 'elfeed-tube-save)
+    (define-key elfeed-search-mode-map [remap save-buffer] 'elfeed-tube-save))
 #+end_src
 
 ** Mastodon
@@ -1454,7 +1464,6 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 #+END_SRC
 
 * Tasks
-** STRT [#C] Setup elfeed-tube for handling youtube feeds
 ** TODO [#B] Switch to evil-leader rather than hard-coded =,= / =SPC=
 
 ** TODO [#A] Fix mu4e gmail send password
