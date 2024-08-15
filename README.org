@@ -973,8 +973,11 @@ WARNING: Depends on =1password-cli= being installed.
   (cl-defun my-1pass-get (item &optional (vault "Private") (key "password"))
     (let* ((arg-url (concat "op://" vault "/" item "/" key))
   	 (args (list "op" "read" arg-url))
-  	 (args-string (apply 'concat (-interpose " " args))))
-        (s-trim (shell-command-to-string args-string))))
+  	 (args-string (apply 'concat (-interpose " " args)))
+  	 (result (s-trim (shell-command-to-string args-string))))
+      (if (s-contains? "[ERROR]" result)
+  	(error "Error connecting to 1password -- is it running?")
+        result)))
 #+end_src
 
 ** Version Control: magit
@@ -1349,7 +1352,11 @@ config.
     (general-nmap
       :keymaps 'chatgpt-shell-mode-map
       :prefix ","
-      "c" 'chatgpt-shell-clear-buffer))
+      "c" 'chatgpt-shell-clear-buffer)
+
+    (general-imap
+      :keymaps 'chatgpt-shell-mode-map
+      "C-c" 'chatgpt-shell-clear-buffer))
 #+end_src
 
 ** RSS: elfeed
@@ -1460,7 +1467,23 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       :prefix ","
       "u u" 'mastodon-profile--show-user
       "u f" 'mastodon-tl--follow-user
-      "u F" 'mastodon-tl--unfollow-user))
+      "u F" 'mastodon-tl--unfollow-user)
+
+    (defun org-mastodon-store-link ()
+      "Store a link to the current Mastodon buffer."
+      (when (eq major-mode 'mastodon-mode)
+        (when-let ((url (mastodon-toot--toot-url))
+    	       (id (mastodon-tl--property 'item-id)))
+          (org-store-link-props :type "mastodon"
+    			    :link (concat "mastodon:" url)
+    			    :description (concat "mastodon link to #" id)))))
+
+    ;; TODO: Improve to open in mastodon
+    (org-link-set-parameters "mastodon"
+                             :follow #'browse-url
+                             :store #'org-mastodon-store-link)
+
+    (add-hook 'org-store-link-functions 'org-mastodon-store-link))
 #+END_SRC
 
 * Tasks
@@ -1483,4 +1506,3 @@ Should use 1pass
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
-** TODO [#C] =org-store-link= for mastodon toots / etc
