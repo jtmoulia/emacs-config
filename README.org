@@ -1319,6 +1319,20 @@ config.
     (mu4e-alert-enable-mode-line-display))
 #+end_src
 
+** LLMs: gptel
+
+=(gptel)= provides rich integration between Emacs
+
+
+#+begin_src emacs-lisp
+  (use-package gptel
+    :custom
+    (gptel-default-mode 'org-mode)
+    ;; Using mini for savings
+    (gptel-model "gpt-4o-mini")
+    (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell")))))
+#+end_src
+
 ** ChatGPT: chatgpt-shell
 
 =(chatgpt-shell)= provides a shell like interface to ChatGPT.
