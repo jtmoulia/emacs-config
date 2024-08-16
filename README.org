@@ -290,11 +290,6 @@ Greatly increase the disk space limits granted Emacs undo history:
 *** General leader keybindings
 #+begin_src emacs-lisp
   ;; helpers
-  (defmacro my-launchers (&rest args)
-    "Add global app launchers defined by ARGS under `SPC-o`"
-    `(general-nmap
-       :prefix "SPC o" ,@args))
-
   (use-package general
     :config
     (general-evil-setup)
@@ -305,16 +300,20 @@ Greatly increase the disk space limits granted Emacs undo history:
     (defcustom my-local-leader-key ","
       "Local leader key, specific to the current mode.")
 
-    (general-create-definer my-global-nmap
-      :states 'normal
-      :prefix my-global-leader-key)
+    (defun my-with-global-leader (key)
+      (concat my-global-leader-key " " key))
 
-    (general-create-definer my-local-nmap
-      :states 'normal
-      :prefix my-local-leader-key)
+    (defun my-with-local-leader (key)
+      (concat my-local-leader-key " " key))
+
+    (defmacro my-launchers (&rest args)
+      "Add global app launchers defined by ARGS under `SPC-o`"
+      `(general-nmap
+         :prefix (my-with-global-leader "o") ,@args))
 
     ;; global top-level bindings
-    (my-global-nmap
+    (general-nmap
+      :prefix my-global-leader-key
       "SPC" 'switch-to-buffer
       ":" 'counsel-M-x
       "u" 'universal-argument)
@@ -326,14 +325,14 @@ Greatly increase the disk space limits granted Emacs undo history:
 
     ;; global buffer keybindings
     (general-nmap
-      :prefix "SPC b"
+      :prefix (my-with-global-leader "b")
       "b" 'switch-to-buffer
       "d" 'kill-this-buffer
       "D" 'kill-buffer)
 
     ;; global file keybindings
     (general-nmap
-      :prefix "SPC f"
+      :prefix (my-with-global-leader "f")
       "f" 'find-file
       "r" 'recentf-open
       "s" 'save-buffer
@@ -341,17 +340,19 @@ Greatly increase the disk space limits granted Emacs undo history:
 
     ;; global help keybindings
     (general-nmap
-      :prefix "SPC h"
+      :prefix (my-with-global-leader "h")
       "v" 'describe-variable
       "f" 'describe-function
-      "k" 'describe-key)
+      "k" 'describe-key
+      "m" 'describe-mode)
 
-    ;; TODO per-lang evals
+    ;; global evals, useful for elisp everywhere
     (general-nmap
-      :prefix ", e"
+      :prefix (my-with-global-leader "e")
       "b" 'eval-buffer
       "f" 'eval-defun
-      "s" 'eval-last-sexp)
+      "s" 'eval-last-sexp
+      "r" 'eval-region)
 
     ;; visual regions
     (general-vmap
@@ -359,6 +360,7 @@ Greatly increase the disk space limits granted Emacs undo history:
       "c" 'comment-or-uncomment-region)
 
     ;; info-mode
+    ;; TODO: this should be in an info mode specific section
     (general-nmap
       :keymaps 'Info-mode-map
       "RET" 'Info-follow-nearest-node
@@ -1543,7 +1545,7 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 #+END_SRC
 
 * Tasks
-** TODO [#B] Switch to evil-leader rather than hard-coded =,= / =SPC=
+** TODO [#B] Consistently use my-with-*-leader
 
 ** TODO [#A] Fix mu4e gmail send password
 
