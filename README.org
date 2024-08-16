@@ -299,9 +299,22 @@ Greatly increase the disk space limits granted Emacs undo history:
     :config
     (general-evil-setup)
 
+    (defcustom my-global-leader-key "SPC"
+      "Global leader key, accessible from any mode.")
+
+    (defcustom my-local-leader-key ","
+      "Local leader key, specific to the current mode.")
+
+    (general-create-definer my-global-nmap
+      :states 'normal
+      :prefix my-global-leader-key)
+
+    (general-create-definer my-local-nmap
+      :states 'normal
+      :prefix my-local-leader-key)
+
     ;; global top-level bindings
-    (general-nmap
-      :prefix "SPC"
+    (my-global-nmap
       "SPC" 'switch-to-buffer
       ":" 'counsel-M-x
       "u" 'universal-argument)
@@ -531,7 +544,7 @@ Define keybindings for org mode.
 
 #+begin_src emacs-lisp
   (defun my-setup-org-keybindings ()
-    (evil-set-initial-state 'org-agenda-mode 'motion)
+    (evil-set-initial-state 'org-agenda-mode 'normal)
 
     ;; global keybindings
     (general-nmap
@@ -604,7 +617,10 @@ Define keybindings for org mode.
     (general-nmap
       :keymaps 'org-mode-map
       :prefix ", t"
-      "t" 'org-todo)
+      "t" 'org-todo
+      "T" 'my-org-todo-todo
+      "d" 'my-org-todo-done
+      "s" 'my-org-todo-start)
 
     ;; org priority keybindings
     (general-nmap
@@ -747,6 +763,21 @@ Define keybindings for org mode.
         (when (eq (car object) 'link)
   	(eww (org-element-property :raw-link object)))))
 
+    (defun my-org-todo-done ()
+      "Set the current subtree todo status to DONE"
+      (interactive)
+      (org-todo "DONE"))
+
+    (defun my-org-todo-start ()
+      "Set the current subtree todo status to STRT"
+      (interactive)
+      (org-todo "STRT"))
+
+    (defun my-org-todo-todo ()
+      "Set the current subtree todo status to TODO"
+      (interactive)
+      (org-todo "TODO"))
+
     ;; org-babel config
     (org-babel-do-load-languages
      'org-babel-load-languages
@@ -800,7 +831,19 @@ Custom agendas are managed using =org-super-agenda=.
                                :and (:tag "mine" :todo ("DONE" "WAIT"))
                                :order 2)))))))))
 
-    (org-super-agenda-mode t))
+    (org-super-agenda-mode t)
+
+    ;; org-agenda keybindings
+    (general-nmap
+      :keymaps 'org-super-agenda-header-map
+      "q" 'org-agenda-exit
+      "j" 'org-agenda-next-line
+      "k" 'org-agenda-previous-line
+      "g j" 'org-agenda-next-item
+      "g k" 'org-agenda-previous-item
+      "g H" 'evil-window-top
+      "g M" 'evil-window-middle
+      "g L" 'evil-window-bottom))
 #+end_src
 
 **** Deft config
@@ -976,7 +1019,7 @@ WARNING: Depends on =1password-cli= being installed.
   	 (args-string (apply 'concat (-interpose " " args)))
   	 (result (s-trim (shell-command-to-string args-string))))
       (if (s-contains? "[ERROR]" result)
-  	(error "Error connecting to 1password -- is it running?")
+  	(user-error "Error connecting to 1password -- is it running?")
         result)))
 #+end_src
 
@@ -1321,8 +1364,9 @@ config.
 
 ** LLMs: gptel
 
-=(gptel)= provides rich integration between Emacs
+=(gptel)= provides rich integration between Emacs.
 
+See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]].
 
 #+begin_src emacs-lisp
   (use-package gptel
@@ -1483,21 +1527,19 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
       "u f" 'mastodon-tl--follow-user
       "u F" 'mastodon-tl--unfollow-user)
 
-    (defun org-mastodon-store-link ()
-      "Store a link to the current Mastodon buffer."
+    (defun my-org-mastodon-store-link ()
+      "Store a link to the current mastodon buffer."
       (when (eq major-mode 'mastodon-mode)
-        (when-let ((url (mastodon-toot--toot-url))
-    	       (id (mastodon-tl--property 'item-id)))
+        (when-let ((id (mastodon-tl--property 'base-item-id)))
           (org-store-link-props :type "mastodon"
-    			    :link (concat "mastodon:" url)
-    			    :description (concat "mastodon link to #" id)))))
+    			    :link (concat "mastodon:" id)
+    			    :description (concat "mastodon toot #" id)))))
 
-    ;; TODO: Improve to open in mastodon
     (org-link-set-parameters "mastodon"
-                             :follow #'browse-url
-                             :store #'org-mastodon-store-link)
+                             :follow #'mastodon-tl--single-toot
+                             :store #'my-org-mastodon-store-link)
 
-    (add-hook 'org-store-link-functions 'org-mastodon-store-link))
+    (add-hook 'org-store-link-functions 'my-org-mastodon-store-link))
 #+END_SRC
 
 * Tasks
@@ -1514,6 +1556,7 @@ Should use 1pass
 
 ** TODO Update org TODO / STRT / ETC highlighting a la doom emacs
 
+** TODO [#A] Update todo binding shortcuts (e.g. =, t d= =, t s=)
 ** TODO [#C] Document out setup commands
 
 - [ ] =nerd-icons=
