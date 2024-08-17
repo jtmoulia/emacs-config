@@ -1016,7 +1016,7 @@ WARNING: Depends on =1password-cli= being installed.
 
 #+begin_src emacs-lisp
   (cl-defun my-1pass-get (item &optional (vault "Private") (key "password"))
-    (let* ((arg-url (concat "op://" vault "/" item "/" key))
+    (let* ((arg-url (concat "\"op://" vault "/" item "/" key "\""))
   	 (args (list "op" "read" arg-url))
   	 (args-string (apply 'concat (-interpose " " args)))
   	 (result (s-trim (shell-command-to-string args-string))))
@@ -1419,6 +1419,10 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       :host "localhost:11434"
       :stream t
       :models '("llama3.1" "mistral-nemo"))
+
+    (gptel-make-anthropic "Claude"
+      :stream t
+      :key (memoize (lambda () (my-1pass-get "Anthropic API"))))
 
     :config
     (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
