@@ -1483,6 +1483,11 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
     ;; use synchronized folder for elfeed
     (elfeed-db-directory (expand-file-name "org/elfeed.db" my-sync-dir))
 
+    :general
+    (general-nmap
+      :keymaps 'elfeed-search-mode-map
+      "g u" 'elfeed-update)
+
     :config
     ;; automatically update the elfeed when opened
     (add-hook 'elfeed-search-mode-hook #'elfeed-update)
