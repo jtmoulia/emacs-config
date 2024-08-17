@@ -1041,6 +1041,29 @@ WARNING: Depends on =1password-cli= being installed.
     (evil-collection-init 'magit))
 #+end_src
 
+** Puppetry of the Parens: Lispyville
+
+=(lispyville)= integrates evil and lispy.
+
+See more information [[https://github.com/noctuid/lispyville][here]].
+
+#+begin_src emacs-lisp
+  (use-package lispyville
+    :config
+    (lispyville-set-key-theme
+     '(operators
+       c-w
+       prettify
+       slurp/barf-cp
+       wrap
+       escape
+       additional
+       additional-movement
+       additional-insert))
+    (add-hook 'emacs-lisp-mode-hook #'lispyville-mode)
+    (add-hook 'lisp-mode-hook #'lispyville-mode))
+#+end_src
+
 ** Python: LSP & eglot & pyright
 
 Use the souped up ipython as the Python interpreter.
