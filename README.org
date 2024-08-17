@@ -1410,9 +1410,15 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     :custom
     (gptel-default-mode 'org-mode)
     (gptel-org-branching-context t)
+
     ;; Using mini for savings
     (gptel-model "gpt-4o-mini")
     (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
+
+    (gptel-make-ollama "Ollama"
+      :host "localhost:11434"
+      :stream t
+      :models '("llama3.1" "mistral-nemo"))
 
     :config
     (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
@@ -1609,3 +1615,4 @@ Should use 1pass
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
+** TODO Add Claude to gptel; check rates + spending
