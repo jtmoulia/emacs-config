@@ -693,7 +693,8 @@ Define keybindings for org mode.
   (use-package org
     :hook ((org-mode . org-indent-mode)
   	 (org-mode . auto-fill-mode)
-  	 (org-mode . flyspell-mode))
+  	 (org-mode . flyspell-mode)
+  	 (org-mode . visual-line-mode))
 
     :custom
     (org-directory (expand-file-name "org" my-sync-dir))
