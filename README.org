@@ -1625,4 +1625,4 @@ Should use 1pass
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
-** TODO Add Claude to gptel; check rates + spending
+** TODO Document 1pass requirement for passwords (generalize it?)
