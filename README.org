@@ -914,6 +914,8 @@ In the window management category are a couple tools:
 
 - =popper= for popup management / drawer-like behavior
 - =ace-window= for quick window switching
+- =activities= for managing sets of buffers
+- =beacon= for highlighting the cursor when it jumps
 
 *** Popup handling: popper
 
@@ -1002,6 +1004,35 @@ location, or when the buffer scroll jumps.
     :config
     (beacon-mode 1))
 #+end_src
+*** Window Layouts: activities
+
+=activities.el= allows saving and restoring window layouts using the
+bookmarks system.
+
+See source [[https://github.com/alphapapa/activities.el][here]].
+
+#+begin_src emacs-lisp
+  (use-package activities
+    :init
+    (activities-mode)
+    (activities-tabs-mode)
+    ;; Prevent `edebug' default bindings from interfering.
+    (setq edebug-inhibit-emacs-lisp-mode-bindings t)
+
+    :general
+    (general-nmap
+      :prefix my-global-leader-key
+      "a n" 'activities-new
+      "a d" 'activities-define
+      "a a" 'activities-resume
+      "a k" 'activities-kill
+      "a RET" 'activities-switch
+      "a b" 'activities-switch-buffer
+      "a g" 'activities-revert
+      "a l" 'activities-list
+      "a s" 'activities-suspend))
+#+end_src
+
 ** Modeline: doom-modeline
 
 =doom-modeline= provides a fancy-out-of-the-box modeline.
