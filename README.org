@@ -6,6 +6,14 @@
 Here's a =use-package= based literate Emacs config.
 
 ** Getting Started
+*** Using this Literate Config
+
+Search headers to snappily navigate this several thousand line file:
+=(counsel-outline)= bound to =, h s=.
+
+*Saving this literate config doesn't update the =init.el= config.* See
+[[*Config Setup][Config Setup]] below.
+
 *** Dependencies
 
 This configuration orchestrates some external packages:
