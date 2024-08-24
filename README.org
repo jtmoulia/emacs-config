@@ -37,6 +37,11 @@ are in the AUR):
   pikaur -Syu ripgrep ttf-fira-code 1password-cli mu python-pyright jupyter-console
 #+end_src
 
+*** Initial Commands
+
+Extended glyphs must be pulled manually by calling
+=(nerd-icons-install-fonts)=
+
 *** Config Setup
 
 This config can be tangled to =init.el= using the command
@@ -1644,7 +1649,7 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 #+END_SRC
 
 * Tasks
-** TODO [#B] Consistently use my-with-*-leader
+** STRT [#B] Consistently use my-with-*-leader
 
 ** TODO [#A] Fix mu4e gmail send password
 
@@ -1652,15 +1657,10 @@ Should use 1pass
 
 ** STRT [#A] Configure mu4e to use isync over offlineimap
 
-- [ ] ensure paths are set up correctly
+- [X] ensure paths are set up correctly
 - [ ] remove pass from config
 
 ** TODO Update org TODO / STRT / ETC highlighting a la doom emacs
-
-** TODO [#A] Update todo binding shortcuts (e.g. =, t d= =, t s=)
-** TODO [#C] Document out setup commands
-
-- [ ] =nerd-icons=
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
