@@ -552,6 +552,7 @@ Features used:
   - =org-super-agenda=
   - =ox-hugo=
   - =org-rifle=
+  - =org-pomodoro=
 
 *** Org keybindings
 
@@ -635,6 +636,7 @@ Define keybindings for org mode.
       "t" 'org-todo
       "T" 'my-org-todo-todo
       "d" 'my-org-todo-done
+      "w" 'my-org-todo-wait
       "s" 'my-org-todo-start)
 
     ;; org priority keybindings
@@ -789,6 +791,11 @@ Define keybindings for org mode.
       (interactive)
       (org-todo "STRT"))
 
+    (defun my-org-todo-wait ()
+      "Set the current subtree todo status to STRT"
+      (interactive)
+      (org-todo "WAIT"))
+
     (defun my-org-todo-todo ()
       "Set the current subtree todo status to TODO"
       (interactive)
@@ -914,6 +921,19 @@ an org file. The eponymous entrypoint is bound in org mode to =, s s=.
       "s" 'helm-org-rifle))
 #+end_src
 
+*** Org Pomodoro
+
+The [[https://en.wikipedia.org/wiki/Pomodoro_Technique][pomodoro technique's]] org kitchen timer.
+
+#+begin_src emacs-lisp
+  (use-package org-pomodoro
+    :general
+    (general-nmap
+      :keymaps 'org-agenda-mode-map
+      :prefix (my-with-local-leader "t")
+      "p" 'org-pomodoro))
+#+end_src
+
 ** Window Management
 In the window management category are a couple tools:
 
@@ -1036,6 +1056,17 @@ See source [[https://github.com/alphapapa/activities.el][here]].
       "a g" 'activities-revert
       "a l" 'activities-list
       "a s" 'activities-suspend))
+#+end_src
+
+** Code Nav: Combobulate
+
+Combobulate (by mickeynp of Mastering Emacs fame) provides tree-sitter
+based code navigation.
+
+See source [[https://github.com/mickeynp/combobulate][here]] and a primer [[https://www.masteringemacs.org/article/combobulate-structured-movement-editing-treesitter][here]].
+
+#+begin_src emacs-lisp
+  (use-package combobulate)
 #+end_src
 
 ** Modeline: doom-modeline
@@ -1653,7 +1684,11 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 
 ** TODO [#A] Fix mu4e gmail send password
 
-Should use 1pass
+- Should use 1pass? See =dlobraico/auth-source-1password= for example
+
+#+begin_src emacs-lisp :tangle no
+  (use-package auth-source-1password)
+#+end_src
 
 ** STRT [#A] Configure mu4e to use isync over offlineimap
 
@@ -1664,4 +1699,3 @@ Should use 1pass
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
-** TODO Document 1pass requirement for passwords (generalize it?)
