@@ -629,6 +629,12 @@ Define keybindings for org mode.
       :prefix ", d"
       "s" 'org-schedule)
 
+    ;; org property keybindings
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", x"
+      "p" 'org-set-property)
+
     ;; org todo keybindings
     (general-nmap
       :keymaps 'org-mode-map
