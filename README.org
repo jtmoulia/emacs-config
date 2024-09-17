@@ -1,3 +1,4 @@
+
 #+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes
 #+startup: show2levels
 
@@ -149,6 +150,21 @@ provide a modern & consistent elisp interface.
   (use-package memoize)
 #+end_src
 
+** MacOS Config
+
+Swap meta and alt key in Mac OS:
+
+#+begin_src emacs-lisp :tangle yes
+  (if (string-equal system-type "darwin") ; Mac OS X
+      (progn
+        (setq mac-option-key-is-meta nil)
+        (setq mac-command-key-is-meta t)
+        (setq mac-command-modifier 'meta)
+        (setq mac-option-modifier nil)))
+#+end_src
+
+Note: The OS also impacts the font being set.
+
 ** Editor Config
 
 Up the error level, auto-close delimiters, and disable menu/tool
@@ -204,7 +220,10 @@ NOTE: Fira Code must be installed before using.
 
 #+begin_src emacs-lisp
   ;; WARNING: Depends on Fira Code being installed!
-  (setq my-font-size 10)
+  ;; Set the font size [slightly larger in MacOS]
+  (setq my-font-size (if (string-equal system-type "darwin")) 11 10)
+
+
   (setq my-font "Fira Code")
   (set-frame-font my-font nil t)
   ;; (set-fontset-font t nil (font-spec :name "DejaVu Sans Mono") nil 'append)
@@ -303,15 +322,16 @@ Greatly increase the disk space limits granted Emacs undo history:
 *** General leader keybindings
 #+begin_src emacs-lisp
   ;; helpers
+
+  (defcustom my-global-leader-key "SPC"
+    "Global leader key, accessible from any mode.")
+
+  (defcustom my-local-leader-key ","
+    "Local leader key, specific to the current mode.")
+
   (use-package general
     :config
     (general-evil-setup)
-
-    (defcustom my-global-leader-key "SPC"
-      "Global leader key, accessible from any mode.")
-
-    (defcustom my-local-leader-key ","
-      "Local leader key, specific to the current mode.")
 
     (defun my-with-global-leader (key)
       (concat my-global-leader-key " " key))
@@ -324,12 +344,17 @@ Greatly increase the disk space limits granted Emacs undo history:
       `(general-nmap
          :prefix (my-with-global-leader "o") ,@args))
 
+    ;; Fits ErgodoxEZ keyboard similar to C-[ on others
+    (general-imap
+      "C-\\" 'evil-normal-state)
+
     ;; global top-level bindings
     (general-nmap
       :prefix my-global-leader-key
       "SPC" 'switch-to-buffer
       ":" 'counsel-M-x
       "u" 'universal-argument)
+
 
     ;; global app launchers
     (my-launchers
