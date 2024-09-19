@@ -549,14 +549,21 @@ Cover projectile commands with ivy using =counsel-projectile=.
     :after projectile
     :config
     (counsel-projectile-mode 1)
+
+    :general
     (general-nmap
       :prefix "SPC"
       "SPC" 'counsel-projectile-find-file)
+
     (general-nmap
       :prefix "SPC p"
       "p" 'counsel-projectile-switch-project
       "f" 'counsel-projectile-find-file
-      "s" 'counsel-projectile-rg))
+      "s" 'counsel-projectile-rg)
+
+    (general-nmap
+      :prefix (my-with-global-leader "s")
+      "p" 'counsel-projectile-rg))
 #+end_src
 
 ** Text Search: ripgrep
