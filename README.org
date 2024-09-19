@@ -1096,6 +1096,20 @@ See source [[https://github.com/alphapapa/activities.el][here]].
       "a s" 'activities-suspend))
 #+end_src
 
+*** Tabs
+
+Use =tab-bar= for tab management:
+
+#+begin_src emacs-lisp
+  (use-package tab-bar
+    :general
+    (general-nmap
+      :prefix (my-with-global-leader "t")
+      "n" 'tab-next
+      "p" 'tab-previous
+      "T" 'tab-switch))
+#+end_src
+
 ** Code Nav: Combobulate
 
 Combobulate (by mickeynp of Mastering Emacs fame) provides tree-sitter
