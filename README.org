@@ -409,6 +409,19 @@ Greatly increase the disk space limits granted Emacs undo history:
       "M-n" 'Info-history-forward))
 #+end_src
 
+*** Keychords
+
+Use the =key-chord= package for quick bindings like =j k= as an evil exit
+to normal mode.
+
+#+begin_src emacs-lisp
+  (use-package key-chord
+    :ensure t
+    :config
+    (key-chord-mode 1)
+    (key-chord-define-global "jk" 'evil-normal-state))
+#+end_src
+
 ** Command pallete: ivy counsel
 
 The command pallete selector is =ivy= with =counsel= shims.
