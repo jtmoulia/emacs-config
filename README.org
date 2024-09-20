@@ -221,7 +221,7 @@ NOTE: Fira Code must be installed before using.
 #+begin_src emacs-lisp
   ;; WARNING: Depends on Fira Code being installed!
   ;; Set the font size [slightly larger in MacOS]
-  (setq my-font-size (if (string-equal system-type "darwin")) 11 10)
+  (setq my-font-size (if (string-equal system-type "darwin") 11 10))
 
 
   (setq my-font "Fira Code")
@@ -671,11 +671,12 @@ Define keybindings for org mode.
     (general-nmap
       :keymaps 'org-mode-map
       :prefix ", t"
-      "t" 'org-todo
-      "T" 'my-org-todo-todo
+      "T" 'org-todo
+      "t" 'my-org-todo-todo
       "d" 'my-org-todo-done
       "w" 'my-org-todo-wait
-      "s" 'my-org-todo-start)
+      "s" 'my-org-todo-start
+      "k" 'my-org-todo-kill)
 
     ;; org priority keybindings
     (general-nmap
@@ -830,7 +831,7 @@ Define keybindings for org mode.
       (org-todo "STRT"))
 
     (defun my-org-todo-wait ()
-      "Set the current subtree todo status to STRT"
+      "Set the current subtree todo status to WAIT"
       (interactive)
       (org-todo "WAIT"))
 
@@ -838,6 +839,11 @@ Define keybindings for org mode.
       "Set the current subtree todo status to TODO"
       (interactive)
       (org-todo "TODO"))
+
+    (defun my-org-todo-kill ()
+      "Set the current subtree todo status to KILL"
+      (interactive)
+      (org-todo "KILL"))
 
     ;; org-babel config
     (org-babel-do-load-languages
@@ -1117,7 +1123,7 @@ based code navigation.
 
 See source [[https://github.com/mickeynp/combobulate][here]] and a primer [[https://www.masteringemacs.org/article/combobulate-structured-movement-editing-treesitter][here]].
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package combobulate)
 #+end_src
 
@@ -1166,6 +1172,7 @@ WARNING: Depends on =1password-cli= being installed.
       "g" #'magit-status)
 
     :config
+    (define-key magit-status-mode-map (kbd "SPC") nil)
     (evil-collection-init 'magit))
 #+end_src
 
