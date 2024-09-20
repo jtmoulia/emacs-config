@@ -154,8 +154,8 @@ provide a modern & consistent elisp interface.
 
 Swap meta and alt key in Mac OS:
 
-#+begin_src emacs-lisp :tangle yes
-  (if (string-equal system-type "darwin") ; Mac OS X
+#+begin_src emacs-lisp
+  (if (string-equal system-type "darwin") ; macOS
       (progn
         (setq mac-option-key-is-meta nil)
         (setq mac-command-key-is-meta t)
