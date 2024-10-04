@@ -323,6 +323,15 @@ Greatly increase the disk space limits granted Emacs undo history:
 #+begin_src emacs-lisp
   ;; helpers
 
+  (defun my-copy-pwd-to-clipboard ()
+    "Copy the current working directory to the clipboard."
+    (interactive)
+    (let ((pwd (expand-file-name default-directory)))
+      (kill-new pwd)
+      (message "Copied to clipboard: %s" pwd)))
+
+  (global-set-key (kbd "C-c p") 'copy-pwd-to-clipboard)
+
   (defcustom my-global-leader-key "SPC"
     "Global leader key, accessible from any mode.")
 
@@ -355,11 +364,15 @@ Greatly increase the disk space limits granted Emacs undo history:
       ":" 'counsel-M-x
       "u" 'universal-argument)
 
-
     ;; global app launchers
     (my-launchers
      "e" 'eshell
      "i" 'ielm)
+
+    ;; global yankers
+    (general-nmap
+      :prefix (my-with-global-leader "y")
+      "p" 'my-copy-pwd-to-clipboard)
 
     ;; global buffer keybindings
     (general-nmap
