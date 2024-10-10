@@ -154,6 +154,8 @@ provide a modern & consistent elisp interface.
 
 Swap meta and alt key in Mac OS:
 
+
+
 #+begin_src emacs-lisp
   (if (string-equal system-type "darwin") ; macOS
       (progn
@@ -192,6 +194,9 @@ bars.
 
   ;; use single character y-or-n-p for confirmation
   (setopt use-short-answers t)
+
+  ;; no audible bell
+  (setq ring-bell-function 'ignore)
 #+end_src
 
 ** Backup Files
@@ -1096,6 +1101,7 @@ location, or when the buffer scroll jumps.
     (beacon-color "#ff79c6")
     (beacon-blink-duration 0.3)
     (beacon-size 20)
+    (beacon-blink-when-focused t)
     :config
     (beacon-mode 1))
 #+end_src
@@ -1225,6 +1231,25 @@ See more information [[https://github.com/noctuid/lispyville][here]].
     (add-hook 'lisp-mode-hook #'lispyville-mode))
 #+end_src
 
+** Eldoc
+
+Use =eldoc-box= to place eldoc info in a floating frame.
+
+#+begin_src emacs-lisp
+  (use-package eldoc
+    :config
+    (setq eldoc-display-functions '(eldoc-display-in-buffer)))
+
+  (use-package eldoc-box
+    :general
+    ;; Don't display eldoc info in the minibuffer, use manual invocation
+    (general-nmap
+      :prefix (my-with-global-leader "h")
+      "e" 'eldoc-box-help-at-point)
+    (general-define-key
+      "C-h e" 'eldoc-box-help-at-point))
+#+end_src
+
 ** Python: LSP & eglot & pyright
 
 Use the souped up ipython as the Python interpreter.
@@ -1256,7 +1281,11 @@ workflows, running pyright behind poetry is typically the way to go.
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
                  `((python-mode python-ts-mode) .
-		   ,(eglot-alternatives '("pylsp" "pyls" ("hatch" "run" "pyright-langserver" "--stdio")  ("pyright-langserver" "--stdio") "jedi-language-server")))))
+  		 ,(eglot-alternatives '("pylsp" "pyls" ("hatch" "run" "pyright-langserver" "--stdio")  ("pyright-langserver" "--stdio") "jedi-language-server"))))
+
+    (general-imap
+      :keymap eglot-mode-map
+      "M-/" 'completion-at-point))
 #+end_src
 
 Use =python-pytest= to run pytest from Emacs:
