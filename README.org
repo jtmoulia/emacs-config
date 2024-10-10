@@ -440,9 +440,11 @@ to normal mode.
     (key-chord-define-global "jk" 'evil-normal-state))
 #+end_src
 
-** Command pallete: ivy counsel
+** Command pallet: ivy counsel
 
-The command pallete selector is =ivy= with =counsel= shims.
+The command pallete selector is =ivy= with =counsel=
+shims. =ivy-posframe= keeps the pallet from jumping about the window
+layout.
 
 =amx= provides a better extended command via most-used (MRU) commands.
 
@@ -488,6 +490,11 @@ The command pallete selector is =ivy= with =counsel= shims.
   (use-package amx
     :config
     (amx-mode))
+
+  (use-package ivy-posframe
+    :config
+    (setq ivy-posframe-display-functions-alist '((t . ivy-posframe-display-at-frame-center)))
+    (ivy-posframe-mode 1))
 #+end_src
 
 ** Spellchecking: flyspell
@@ -1038,6 +1045,7 @@ out of hand.
             "\\*ielm\\*"
             "\\*Python\\*"
             "\\*tex-shell\\*"
+            "\\*eldoc\\*"
             calendar-mode
             help-mode
             compilation-mode))
