@@ -1011,7 +1011,7 @@ The [[https://en.wikipedia.org/wiki/Pomodoro_Technique][pomodoro technique's]] o
   (use-package org-pomodoro
     :general
     (general-nmap
-      :keymaps 'org-agenda-mode-map
+      :keymaps '(org-mode-map org-agenda-mode-map)
       :prefix (my-with-local-leader "t")
       "p" 'org-pomodoro))
 #+end_src
