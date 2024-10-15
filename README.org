@@ -620,8 +620,8 @@ Using =ripgrep= to search across multiple files.
 #+begin_src emacs-lisp
   (use-package vterm
     :config
+    (my-launchers "t" 'vterm)
     (define-key vterm-mode-map (kbd "M-p") 'vterm--self-insert))
-
 
   (use-package eat
     :config
