@@ -800,6 +800,7 @@ Define keybindings for org mode.
 
 #+begin_src emacs-lisp
   (use-package org
+    :straight nil
     :hook ((org-mode . org-indent-mode)
   	 (org-mode . auto-fill-mode)
   	 (org-mode . flyspell-mode)
@@ -1323,7 +1324,7 @@ workflows, running pyright behind hatch is typically the way to go.
 
 #+begin_src emacs-lisp
   (use-package eglot
-    :ensure nil
+    :straight nil
     :custom
     (eglot-events-buffer-size 0)
     :general
