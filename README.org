@@ -361,6 +361,10 @@ Greatly increase the disk space limits granted Emacs undo history:
     (general-imap
       "C-\\" 'evil-normal-state)
 
+    ;; goto top-level bindings
+    (general-nmap
+      "g i" 'counsel-imenu)
+
     ;; global top-level bindings
     (general-nmap
       :prefix my-global-leader-key
