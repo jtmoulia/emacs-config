@@ -1312,18 +1312,37 @@ Use the souped up ipython as the Python interpreter.
       (run-python)))
 #+end_src
 
+Black for file formatting, depends on `black` being installed on =PATH= .
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package blacken)
+#+end_src
+
 Configure =eglot= with a list of Python alternatives -- for my
-workflows, running pyright behind poetry is typically the way to go.
+workflows, running pyright behind hatch is typically the way to go.
 
 #+begin_src emacs-lisp
-  (with-eval-after-load 'eglot
-    (add-to-list 'eglot-server-programs
-                 `((python-mode python-ts-mode) .
-  		 ,(eglot-alternatives '("pylsp" "pyls" ("hatch" "run" "pyright-langserver" "--stdio")  ("pyright-langserver" "--stdio") "jedi-language-server"))))
-
+  (use-package eglot
+    :ensure nil
+    :custom
+    (eglot-events-buffer-size 0)
+    :general
     (general-imap
       :keymap eglot-mode-map
-      "M-/" 'completion-at-point))
+      "M-/" 'completion-at-point)
+
+    (general-nmap
+      :keymap eglot-mode-map
+      "g r" 'eglot-rename)
+
+    :config
+    (fset #'jsonrpc--log-event #'ignore)
+    (add-to-list 'eglot-server-programs
+  	       `((python-mode python-ts-mode) .
+  		 ,(eglot-alternatives '("pylsp" "pyls"
+  					("hatch" "run" "pyright-langserver" "--stdio")
+  					("pyright-langserver" "--stdio")
+  					"jedi-language-server")))))
 #+end_src
 
 Use =python-pytest= to run pytest from Emacs:
