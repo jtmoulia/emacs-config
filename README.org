@@ -1009,6 +1009,13 @@ The [[https://en.wikipedia.org/wiki/Pomodoro_Technique][pomodoro technique's]] o
 
 #+begin_src emacs-lisp
   (use-package org-pomodoro
+    :custom
+    (org-pomodoro-format "%s")
+    (org-clock-mode-line-total nil)
+    (org-pomodoro-short-break-sound-p nil)
+    (org-pomodoro-long-break-sound-p nil)
+    (org-pomodoro-overtime-sound-p nil)
+
     :general
     (general-nmap
       :keymaps '(org-mode-map org-agenda-mode-map)
@@ -1046,6 +1053,7 @@ out of hand.
             "\\*Python\\*"
             "\\*tex-shell\\*"
             "\\*eldoc\\*"
+            "\\*vterm\\*"
             calendar-mode
             help-mode
             compilation-mode))
@@ -1594,7 +1602,11 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
 #+begin_src emacs-lisp
   (use-package gptel
     :init
-    (my-launchers "g" 'gptel)
+    (defun my-gptel ()
+      (interactive)
+      (gptel "*ChatGPT*" nil nil t))
+
+    (my-launchers "g" 'my-gptel)
 
     :general
     (general-nmap
@@ -1603,7 +1615,8 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       "L" 'gptel-send
       "l" 'gptel-send-menu
       "s" 'gptel-org-set-topic
-      "S" 'gptel-org)
+      "S" 'gptel-org
+      "a" 'gptel-add)
 
     :custom
     (gptel-default-mode 'org-mode)
