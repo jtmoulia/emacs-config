@@ -462,6 +462,11 @@ layout.
     (enable-recursive-minibuffer t)
     (ivy-count-format "(%d/%d) ")
     (ivy-wrap t)
+    :general
+    (general-imap
+      :keymaps 'ivy-mode-map
+      "C-j" 'ivy-next-line
+      "C-k" 'ivy-previous-line)
     :config
     (ivy-mode))
 
