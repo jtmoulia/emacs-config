@@ -365,6 +365,10 @@ Greatly increase the disk space limits granted Emacs undo history:
     (general-nmap
       "g i" 'counsel-imenu)
 
+    ;; Top-level completion
+    (general-imap
+      "M-/" 'completion-at-point)
+
     ;; global top-level bindings
     (general-nmap
       :prefix my-global-leader-key
@@ -1289,13 +1293,16 @@ Use =eldoc-box= to place eldoc info in a floating frame.
 Use the souped up ipython as the Python interpreter.
 
 #+begin_src emacs-lisp
-  ;; Silence the noise of indentation warnings
   (use-package python
+    :straight nil
     :custom
     (python-indent-guess-indent-offset-verbose nil)
+
     :hook
     (python-mode . (lambda ()
   		   (modify-syntax-entry ?_ "w")))
+    (python-mode . (lambda () (setq fill-column 100)))
+
     :config
     (when (executable-find "ipython")
       (setq python-shell-interpreter "ipython")
@@ -1328,10 +1335,6 @@ workflows, running pyright behind hatch is typically the way to go.
     :custom
     (eglot-events-buffer-size 0)
     :general
-    (general-imap
-      :keymap eglot-mode-map
-      "M-/" 'completion-at-point)
-
     (general-nmap
       :keymap eglot-mode-map
       "g r" 'eglot-rename)
