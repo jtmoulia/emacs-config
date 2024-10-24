@@ -857,6 +857,16 @@ Define keybindings for org mode.
         "OKAY(o)"
         "YES(y)"
         "NO(n)")))
+    (org-todo-keyword-faces
+     `(("TODO" . (:foreground "#ff79c6" :weight bold))   ; Pink
+          ("PROJ" . (:foreground "#8be9fd" :weight bold))   ; Cyan
+          ("LOOP" . (:foreground "#50fa7b" :weight bold))   ; Green
+          ("STRT" . (:foreground "#f1fa8c" :weight bold))   ; Yellow
+          ("WAIT" . (:foreground "#ffb86c" :weight bold))   ; Orange
+          ("HOLD" . (:foreground "#bd93f9" :weight bold))   ; Purple
+          ("IDEA" . (:foreground "#ff5555" :weight bold))   ; Red
+          ("DONE" . (:foreground "#50fa7b" :weight normal)) ; Green (normal)
+          ("KILL" . (:foreground "#ff5555" :weight normal))))
     (org-confirm-babel-evaluate nil)
 
     :config
@@ -1914,7 +1924,4 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 - [X] ensure paths are set up correctly
 - [ ] remove pass from config
 
-** TODO Update org TODO / STRT / ETC highlighting a la doom emacs
-
-** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
