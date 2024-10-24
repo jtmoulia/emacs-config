@@ -211,6 +211,51 @@ is defined, else they're stored in =~/.cache/emacs/backups=.
     (setq auto-save-file-name-transforms `((".*" ,backup-dir t))))
 #+end_src
 
+** Browser / Default Applications
+
+Use =firefox-developer-edition= as the default browser.
+
+#+begin_src emacs-lisp
+  (setq browse-url-browser-function 'browse-url-firefox)
+  (setq browse-url-firefox-program "firefox-developer-edition")
+#+end_src
+
+**** Nyxt
+
+Launch nyxt via sly. Configuration adapted from [[https://ag91.github.io/blog/2021/06/08/emacs-nyxt-and-engine-mode-how-to-browse-urls-via-nyxt-and-slime/][ag91]].
+
+#+begin_src emacs-lisp
+  ;; TODO: refactor to its own common-lisp config
+  (use-package sly)
+#+end_src
+
+#+begin_src emacs-lisp
+  (setq my/sly-nyxt-start-wait 4)
+
+  (defun my-start-and-connect-to-nyxt (&optional no-maximize)
+    "Start Nyxt with swank capabilities."
+    (interactive)
+    (start-process "nyxt" nil "nyxt" "-e '(nyxt-user::start-slynk)'")
+    (sleep-for my/sly-nyxt-start-wait)
+    (sly-connect "localhost" "4006")
+    ; (unless no-maximize (my/slime-repl-send-string "(toggle-fullscreen)"))
+    )
+
+
+  (defun my-browse-url-nyxt-by-sly (url &optional buffer-title)
+    (interactive "sURL: ")
+    (sly-interactive-eval
+     (format
+      "(buffer-load \"%s\" %s)"
+      url
+      (if buffer-title (format ":buffer (make-buffer :title \"%s\")" buffer-title) ""))))
+
+
+  (defun my-browse-url-nyxt (url &optional _new-window)
+    (interactive "sURL: ")
+    (start-process "nyxt" nil "nyxt" url))
+#+end_src
+
 ** Theme and Font: fira code dracula
 
 My favorite theme for a minute has been [[https://github.com/dracula/emacs][dracula]].
@@ -1925,3 +1970,4 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 - [ ] remove pass from config
 
 ** TODO [#C] Spelling shared dictionary
+** TODO [#B] Check for browser executables when configuring default
