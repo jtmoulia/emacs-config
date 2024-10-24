@@ -521,23 +521,29 @@ NOTE: Flyspell expects the user's personal dictionary to exist under
 #+end_src
 
 #+begin_src emacs-lisp
-  (setq ispell-personal-dictionary "~/.config/aspell/aspell.en.pws")
+  (use-package flyspell
+    :straight nil
+    :custom
+    (ispell-personal-dictionary "~/.config/aspell/aspell.en.pws")
+    (ispell-extra-args '("-W" "3" "--run-together" "--sug-mode=ultra"))
 
-  (defun my-flyspell-save-word ()
-    "Save the cursor's word into the spell dictionary."
-    (interactive)
-    (let ((current-location (point))
-          (word (flyspell-get-word)))
-      (when (consp word)
-        (flyspell-do-correct
-         'save nil (car word) current-location
-         (cadr word) (caddr word) current-location))))
+    :general
+    (general-nmap
+      :prefix "z"
+      "S" 'my-flyspell-save-word
+      "f" 'flyspell-correct-word-before-point
+      "n" 'flyspell-goto-next-error)
 
-  (general-nmap
-    :prefix "z"
-    "S" 'my-flyspell-save-word
-    "f" 'flyspell-correct-word-before-point
-    "n" 'flyspell-goto-next-error)
+    :config
+    (defun my-flyspell-save-word ()
+      "Save the cursor's word into the spell dictionary."
+      (interactive)
+      (let ((current-location (point))
+  	  (word (flyspell-get-word)))
+        (when (consp word)
+  	(flyspell-do-correct
+  	 'save nil (car word) current-location
+  	 (cadr word) (caddr word) current-location)))))
 #+end_src
 
 ** Autocompletion: corfu
@@ -1882,4 +1888,3 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
-** TODO [#B] Flyspell splits on CamelCase
