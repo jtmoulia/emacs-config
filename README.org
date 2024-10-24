@@ -1039,9 +1039,7 @@ The [[https://en.wikipedia.org/wiki/Pomodoro_Technique][pomodoro technique's]] o
     :custom
     (org-pomodoro-format "%s")
     (org-clock-mode-line-total nil)
-    (org-pomodoro-short-break-sound-p nil)
-    (org-pomodoro-long-break-sound-p nil)
-    (org-pomodoro-overtime-sound-p nil)
+    (org-pomodoro-play-sounds nil)
 
     :general
     (general-nmap
@@ -1663,7 +1661,7 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       :keymap org-mode-map
       :prefix (my-with-global-leader "l")
       "L" 'gptel-send
-      "l" 'gptel-send-menu
+      "l" 'gptel-menu
       "s" 'gptel-org-set-topic
       "S" 'gptel-org
       "a" 'gptel-add)
@@ -1884,3 +1882,4 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 
 ** TODO [#C] Investigate adding / learning combobulate for code nav
 ** TODO [#C] Spelling shared dictionary
+** TODO [#B] Flyspell splits on CamelCase
