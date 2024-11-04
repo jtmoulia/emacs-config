@@ -697,15 +697,23 @@ Define keybindings for org mode.
       "A" 'org-archive-subtree
       "C" 'org-ctrl-c-ctrl-c)
 
+    (defun my-org-toggle-checkbox-with-prefix ()
+      "Toggle checkbox with universal argument."
+      (interactive)
+      (let ((current-prefix-arg '(4)))
+        (call-interactively 'org-toggle-checkbox)))
+
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", c"
-      "c" 'org-ctrl-c-ctrl-c)
+      :prefix (my-with-local-leader "c")
+      "c" 'org-ctrl-c-ctrl-c
+      "x" 'org-toggle-checkbox
+      "X" 'my-org-toggle-checkbox-with-prefix)
 
     ;; org source block bindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", e"
+      :prefix (my-with-local-leader "e")
       "e" 'org-edit-special
       "t" 'org-babel-tangle
       "b" 'org-babel-execute-buffer
@@ -1085,6 +1093,7 @@ out of hand.
             "\\*tex-shell\\*"
             "\\*eldoc\\*"
             "\\*vterm\\*"
+            "magit-process.*"
             calendar-mode
             help-mode
             compilation-mode))
@@ -1252,6 +1261,7 @@ WARNING: Depends on =1password-cli= being installed.
 
     :config
     (define-key magit-status-mode-map (kbd "SPC") nil)
+    (define-key magit-process-mode-map (kbd "SPC") nil)
     (evil-collection-init 'magit))
 #+end_src
 
