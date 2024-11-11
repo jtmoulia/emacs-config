@@ -1265,6 +1265,25 @@ WARNING: Depends on =1password-cli= being installed.
     (evil-collection-init 'magit))
 #+end_src
 
+Use =smerge= to manipulate git conflicts in-buffer:
+
+#+begin_src emacs-lisp
+  (use-package smerge-mode
+    :straight nil
+    :general
+    (general-nmap
+     :prefix "SPC g"
+     "n" 'smerge-next
+     "p" 'smerge-prev
+     "r" 'smerge-resolve
+     "b" 'smerge-keep-base
+     "u" 'smerge-keep-upper
+     "l" 'smerge-keep-lower
+     "a" 'smerge-keep-all
+     "e" 'smerge-ediff
+     "q" 'smerge-refine))
+#+end_src
+
 ** Puppetry of the Parens: Lispyville
 
 =(lispyville)= integrates evil and lispy.
