@@ -367,7 +367,8 @@ Greatly increase the disk space limits granted Emacs undo history:
 
     ;; Top-level completion
     (general-imap
-      "M-/" 'completion-at-point)
+      "M-/" 'completion-at-point
+      "C-/" 'hippie-expand)
 
     ;; global top-level bindings
     (general-nmap
