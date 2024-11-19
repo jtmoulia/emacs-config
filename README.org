@@ -172,7 +172,7 @@ Various editor tweaks. Up the error level, auto-close delimiters, and disable me
 
 #+begin_src emacs-lisp
   ;; Fill out wider because we have big ol screens nowadays
-  (setq fill-width 108)
+  (setq fill-column 108)
 
   ;; hide warnings, only let errors through
   (setq warning-minimum-level :error)
@@ -503,8 +503,7 @@ to normal mode.
 
 ** Command pallet: ivy counsel
 
-The command pallete selector is =ivy= with =counsel=
-shims.
+The command pallete selector is =ivy= with =counsel= shims.
 
 =amx= provides a better extended command via most-used (MRU) commands.
 
@@ -837,7 +836,8 @@ Define keybindings for org mode.
       :prefix ", l"
       "l" 'org-insert-link
       "n" 'org-next-link
-      "p" 'org-prev-link)
+      "p" 'org-prev-link
+      "o" 'org-open-at-point)
 
     (general-vmap
       :keymaps 'org-mode-map
@@ -1419,7 +1419,7 @@ Use the souped up ipython as the Python interpreter.
     :hook
     (python-mode . (lambda ()
   		   (modify-syntax-entry ?_ "w")))
-    (python-mode . (lambda () (setq fill-column 100)))
+    (python-mode . (lambda () (setq fill-column 108)))
 
     :config
     (when (executable-find "ipython")
@@ -1453,9 +1453,10 @@ workflows, running pyright behind hatch is typically the way to go.
     :custom
     (eglot-events-buffer-size 0)
     :general
-    (general-nmap
-      :keymap eglot-mode-map
-      "g r" 'eglot-rename)
+    ;; TODO: no eglot-mode-map
+    ;; (general-nmap
+    ;;   :keymap eglot-mode-map
+    ;;   "g r" 'eglot-rename)
 
     :config
     (fset #'jsonrpc--log-event #'ignore)
@@ -1791,16 +1792,16 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     (gptel-model "gpt-4o-mini")
     (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
 
-    (gptel-make-ollama "Ollama"
-      :host "localhost:11434"
-      :stream t
-      :models '("llama3.1" "mistral-nemo"))
+    :config
+    ;; (gptel-make-ollama "Ollama"
+    ;;   :host "localhost:11434"
+    ;;   :stream t
+    ;;   :models '("llama3.1" "mistral-nemo"))
 
     (gptel-make-anthropic "Claude"
       :stream t
       :key (memoize (lambda () (my-1pass-get "Anthropic API"))))
 
-    :config
     (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
     (add-hook 'gptel-post-response-functions 'gptel-end-of-response))
 #+end_src
