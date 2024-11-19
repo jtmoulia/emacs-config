@@ -168,10 +168,12 @@ Note: The OS also impacts the font being set.
 
 ** Editor Config
 
-Up the error level, auto-close delimiters, and disable menu/tool
-bars.
+Various editor tweaks. Up the error level, auto-close delimiters, and disable menu/tool bars.
 
 #+begin_src emacs-lisp
+  ;; Fill out wider because we have big ol screens nowadays
+  (setq fill-width 108)
+
   ;; hide warnings, only let errors through
   (setq warning-minimum-level :error)
 
@@ -1416,7 +1418,7 @@ Use the souped up ipython as the Python interpreter.
 
 Black for file formatting, depends on `black` being installed on =PATH= .
 
-#+begin_src emacs-lisp :tangle yes
+#+begin_src emacs-lisp
   (use-package blacken)
 #+end_src
 
