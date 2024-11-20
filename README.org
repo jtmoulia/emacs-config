@@ -557,6 +557,16 @@ layout.
     (ivy-posframe-mode 1))
 #+end_src
 
+** Folding: origami
+
+Use origami for folding across modes, e.g. python-mode.
+
+#+begin_src emacs-lisp
+  (use-package origami
+    :config
+    (origami-mode))
+#+end_src
+
 ** Spellchecking: flyspell
 
 Flyspell / aspell are used for spellchecking.
