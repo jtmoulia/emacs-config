@@ -1181,12 +1181,17 @@ out of hand.
 
 *** Window switching: ace-window
 
-=ace-window= switching is bound
+=ace-window= switching is bound to =j b=.
 
 #+begin_src emacs-lisp
   (use-package ace-window
     :commands (avy-window)
+    :general
+    (general-nmap
+      :prefix (my-with-global-leader "j")
+      "b" #'ace-window)
     :custom
+    ;; When jumping with ace-window use the home row
     (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
     :config
     (general-nmap :prefix "C-w"
@@ -1197,18 +1202,21 @@ out of hand.
 
 *** Jumping: avy
 
+=avy= is ace-jump for Emacs.
+
 #+begin_src emacs-lisp
   (use-package avy
-    :config
+    :general
     (general-nmap
-      :prefix "SPC j"
+      :prefix (my-with-global-leader "j")
       "j" #'avy-goto-char
-      "l" #'avy-goto-line
-      "b" #'ace-window)
-
+      "l" #'avy-goto-line)
     (general-nmap
-      :prefix "SPC"
-      "J" #'avy-goto-char))
+      :prefix my-global-leader-key
+      "J" #'avy-goto-char)
+    :custom
+    ;; Confusing var name, but this enables case-sensitive avy jump
+    (avy-case-fold-search nil))
 #+end_src
 
 *** Cursor: beacon
