@@ -741,7 +741,8 @@ Define keybindings for org mode.
       :keymaps 'org-mode-map
       ;; keep default TAB behavior, even in normal mode
       "M-l" 'org-metaright
-      "M-h" 'org-metaleft)
+      "M-h" 'org-metaleft
+      "M-RET" 'org-meta-return)
 
     ;; org mode leader bindings
     (general-nmap
@@ -1142,26 +1143,27 @@ out of hand.
   (use-package popper
     :init
     (setq popper-reference-buffers
-          '("\\*Messages\\*"
-            "\\*eshell\\*"
-            "\\*Deft\\*"
-            "Output\\*$"
-            "\\*Async Shell Command\\*"
-            "\\*chatgpt\\*"
-            "\\*Warnings\\*"
-            "\\*Backtrace\\*"
-            "\\*Org Select\\*"
-            "\\*ielm\\*"
-            "\\*Python\\*"
-            "\\*tex-shell\\*"
-            "\\*eldoc\\*"
-            "\\*vterm\\*"
-            "magit-process.*"
-            calendar-mode
-            help-mode
-            compilation-mode))
-    (popper-mode +1)
-    (popper-echo-mode +1)
+  	'("\\*Messages\\*"
+  	  "\\*eshell\\*"
+  	  "\\*Deft\\*"
+  	  "Output\\*$"
+  	  "\\*Async Shell Command\\*"
+  	  "\\*chatgpt\\*"
+  	  "\\*Warnings\\*"
+  	  "\\*Backtrace\\*"
+  	  "\\*Org Select\\*"
+  	  "\\*ielm\\*"
+  	  "\\*Python\\*"
+  	  "\\*tex-shell\\*"
+  	  "\\*eldoc\\*"
+  	  "\\*vterm\\*"
+  	  "\\*pytest\\*.*"
+  	  "magit-process.*"
+  	  calendar-mode
+  	  help-mode
+  	  compilation-mode))
+    (popper-mode 1)
+    (popper-echo-mode 1)
     :config
     (general-nmap
       :prefix "SPC"
