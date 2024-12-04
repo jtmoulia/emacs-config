@@ -439,7 +439,8 @@ Greatly increase the disk space limits granted Emacs undo history:
       :prefix (my-with-global-leader "b")
       "b" 'switch-to-buffer
       "d" 'kill-this-buffer
-      "D" 'kill-buffer)
+      "D" 'kill-buffer
+      "p" 'previous-buffer)
 
     ;; global file keybindings
     (general-nmap
