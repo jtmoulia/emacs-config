@@ -346,6 +346,10 @@ Greatly increase the disk space limits granted Emacs undo history:
     (evil-want-keybinding nil)
     (evil-want-integration t)
     :config
+    (add-hook 'visual-line-mode-hook
+              (lambda ()
+                (evil-local-set-key 'normal (kbd "j") 'evil-next-visual-line)
+                (evil-local-set-key 'normal (kbd "k") 'evil-previous-visual-line)))
     (evil-mode 1))
 
   (use-package evil-collection
