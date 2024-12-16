@@ -1159,7 +1159,9 @@ out of hand.
   	  "\\*eldoc\\*"
   	  "\\*vterm\\*"
   	  "\\*pytest\\*.*"
+  	  "\\*SQL: .*\\*"
   	  "magit-process.*"
+  	  sql-interactive-mode
   	  calendar-mode
   	  help-mode
   	  compilation-mode))
@@ -1476,7 +1478,9 @@ ipython.
  (nil . ((python-shell-interpreter "hatch run ipython"))))
 #+end_src
 
-  ,#+begin_src emacs-lisp
+TODO: Jupyter integration not currently working; disabled
+
+#+begin_src emacs-lisp :tangle no
     (use-package jupyter
       :straight (:build (:not native-compile)))
 #+end_src
