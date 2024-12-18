@@ -888,7 +888,6 @@ Define keybindings for org mode.
   (use-package org
     :straight nil
     :hook ((org-mode . org-indent-mode)
-  	 (org-mode . auto-fill-mode)
   	 (org-mode . flyspell-mode)
   	 (org-mode . visual-line-mode)
   	 (org-mode . variable-width-mode))
@@ -1502,6 +1501,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 #+begin_src emacs-lisp
   (use-package markdown-mode
     :mode ("*\\.md" . gfm-mode)
+    :hook (markdown-mode . visual-line-mode)
     :init (setq markdown-command "multimarkdown"))
 #+end_src
 
