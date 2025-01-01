@@ -887,7 +887,7 @@ Define keybindings for org mode.
     :hook ((org-mode . org-indent-mode)
   	 (org-mode . flyspell-mode)
   	 (org-mode . visual-line-mode)
-  	 (org-mode . variable-width-mode))
+  	 (org-mode . variable-pitch-mode))
 
     :custom
     (org-directory (expand-file-name "org" my-sync-dir))
@@ -895,40 +895,44 @@ Define keybindings for org mode.
     (org-agenda-skip-deadline-prewarning-if-scheduled t)
     (org-todo-keywords
      '((sequence
-        "TODO(t)"  ; A task that needs doing & is ready to do
-        "PROJ(p)"  ; A project, which usually contains other tasks
-        "LOOP(r)"  ; A recurring task
-        "STRT(s)"  ; A task that is in progress
-        "WAIT(w)"  ; Something external is holding up this task
-        "HOLD(h)"  ; This task is paused/on hold because of me
-        "IDEA(i)"  ; An unconfirmed and unapproved task or notion
+        "TODO(t)"	       ; A task that needs doing & is ready to do
+        "PROJ(p)"	       ; A project, which usually contains other tasks
+        "LOOP(r)"	       ; A recurring task
+        "STRT(s)"	       ; A task that is in progress
+        "WAIT(w)"	       ; Something external is holding up this task
+        "HOLD(h)"	       ; This task is paused/on hold because of me
+        "IDEA(i)"	       ; An unconfirmed and unapproved task or notion
         "|"
-        "DONE(d)"  ; Task successfully completed
+        "DONE(d)"				; Task successfully completed
         "KILL(k)") ; Task was cancelled, aborted, or is no longer applicable
        (sequence
-        "[ ](T)"   ; A task that needs doing
-        "[-](S)"   ; Task is in progress
-        "[?](W)"   ; Task is being held up or paused
+        "[ ](T)"			     ; A task that needs doing
+        "[-](S)"			     ; Task is in progress
+        "[?](W)"			     ; Task is being held up or paused
         "|"
-        "[X](D)")  ; Task was completed
+        "[X](D)")				; Task was completed
        (sequence
         "|"
         "OKAY(o)"
         "YES(y)"
         "NO(n)")))
     (org-todo-keyword-faces
-     `(("TODO" . (:foreground "#ff79c6" :weight bold))   ; Pink
-          ("PROJ" . (:foreground "#8be9fd" :weight bold))   ; Cyan
-          ("LOOP" . (:foreground "#50fa7b" :weight bold))   ; Green
-          ("STRT" . (:foreground "#f1fa8c" :weight bold))   ; Yellow
-          ("WAIT" . (:foreground "#ffb86c" :weight bold))   ; Orange
-          ("HOLD" . (:foreground "#bd93f9" :weight bold))   ; Purple
-          ("IDEA" . (:foreground "#ff5555" :weight bold))   ; Red
-          ("DONE" . (:foreground "#50fa7b" :weight normal)) ; Green (normal)
-          ("KILL" . (:foreground "#ff5555" :weight normal))))
+     `(("TODO" . (:foreground "#ff79c6" :weight bold)) ; Pink
+       ("PROJ" . (:foreground "#8be9fd" :weight bold)) ; Cyan
+       ("LOOP" . (:foreground "#50fa7b" :weight bold)) ; Green
+       ("STRT" . (:foreground "#f1fa8c" :weight bold)) ; Yellow
+       ("WAIT" . (:foreground "#ffb86c" :weight bold)) ; Orange
+       ("HOLD" . (:foreground "#bd93f9" :weight bold)) ; Purple
+       ("IDEA" . (:foreground "#ff5555" :weight bold)) ; Red
+       ("DONE" . (:foreground "#50fa7b" :weight normal)) ; Green (normal)
+       ("KILL" . (:foreground "#ff5555" :weight normal))))
     (org-confirm-babel-evaluate nil)
 
     :config
+    (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
+    (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
+    (set-face-attribute 'org-code nil :inherit 'fixed-pitch)
+
     (setq my//org-capture-my-todo-file "agenda/mine.org")
     (setq my//org-capture-regard-todo-file "agenda/ht.org")
     (setq my//org-capture-bookmark-file (f-join org-directory "bookmarks.org"))
@@ -945,15 +949,15 @@ Define keybindings for org mode.
          ,(expand-file-name my//org-capture-my-todo-file org-directory)
          "Inbox")
         "* TODO %?\n%i\n%a" :prepend t)
-     ("bb" "capture bookmark" entry
-      (file+headline my//org-capture-bookmark-file "Inbox")
-      "* %?\n:PROPERTIES:\n:CREATED: %U\n:URL: %a\n:END:\n\n" :prepend t)
-     ("ll" "capture log" entry
-      (file+headline my//org-log-file "Log")
-      "* %(format-time-string \"%B %-dth, '%y\"): %?
+       ("bb" "capture bookmark" entry
+        (file+headline my//org-capture-bookmark-file "Inbox")
+        "* %?\n:PROPERTIES:\n:CREATED: %U\n:URL: %a\n:END:\n\n" :prepend t)
+       ("ll" "capture log" entry
+        (file+headline my//org-log-file "Log")
+        "* %(format-time-string \"%B %-dth, '%y\"): %?
   SCHEDULED: %T
   :PROPERTIES:\n:EXPORT_FILE_NAME: %(format-time-string \"%Y-%m-%d\")\n:END:\n\n"
-      :prepend t)))
+        :prepend t)))
 
     (defun my-org-copy-link ()
       "Insert the org link under the cursor into the kill ring."
