@@ -281,6 +281,7 @@ NOTE: Fira Code must be installed before using.
 
   ;; Handle font being tiny in emacs client frames
   (defun my-set-frame-font ()
+    (set-face-attribute 'fixed-pitch nil :font my-font :height (* my-font-size 10))
     (set-face-attribute 'default nil :font my-font :height (* my-font-size 10)))
 
   (if (daemonp)
@@ -886,7 +887,8 @@ Define keybindings for org mode.
     :hook ((org-mode . org-indent-mode)
   	 (org-mode . auto-fill-mode)
   	 (org-mode . flyspell-mode)
-  	 (org-mode . visual-line-mode))
+  	 (org-mode . visual-line-mode)
+  	 (org-mode . variable-width-mode))
 
     :custom
     (org-directory (expand-file-name "org" my-sync-dir))
