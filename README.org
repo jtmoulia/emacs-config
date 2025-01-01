@@ -276,13 +276,16 @@ NOTE: Fira Code must be installed before using.
 
 
   (setq my-font "Fira Code")
+  (setq my-variable-width-font "Noto Sans")
+
   (set-frame-font my-font nil t)
   ;; (set-fontset-font t nil (font-spec :name "DejaVu Sans Mono") nil 'append)
 
   ;; Handle font being tiny in emacs client frames
   (defun my-set-frame-font ()
     (set-face-attribute 'fixed-pitch nil :font my-font :height (* my-font-size 10))
-    (set-face-attribute 'default nil :font my-font :height (* my-font-size 10)))
+    (set-face-attribute 'default nil :font my-font :height (* my-font-size 10))
+    (set-face-attribute 'variable-pitch nil :family my-variable-width-font :height (* my-font-size 10)))
 
   (if (daemonp)
       (add-hook 'after-make-frame-functions
