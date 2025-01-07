@@ -349,11 +349,8 @@ Greatly increase the disk space limits granted Emacs undo history:
     (evil-undo-system 'undo-fu)
     (evil-want-keybinding nil)
     (evil-want-integration t)
+    (evil-respect-visual-line-mode t)
     :config
-    (add-hook 'visual-line-mode-hook
-              (lambda ()
-                (evil-local-set-key 'normal (kbd "j") 'evil-next-visual-line)
-                (evil-local-set-key 'normal (kbd "k") 'evil-previous-visual-line)))
     (evil-mode 1))
 
   (use-package evil-collection
@@ -1475,7 +1472,9 @@ workflows, running pyright behind hatch is typically the way to go.
 Use =python-pytest= to run pytest from Emacs:
 
 #+begin_src emacs-lisp
-  (use-package python-pytest)
+  (use-package python-pytest
+    ;; TODO: keybindings in Python mode -- pull from dooom?
+    )
 #+end_src
 
 =.dir-locals.el= to configure a project to use hatch for pytest and
@@ -1794,7 +1793,7 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     (gptel-org-branching-context t)
 
     ;; Using mini for savings
-    (gptel-model "gpt-4o-mini")
+    (gptel-model "claude-3-5-sonnet-20241022")
     (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
 
     :config
