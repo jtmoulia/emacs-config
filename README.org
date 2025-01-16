@@ -1988,6 +1988,10 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
     (add-hook 'org-store-link-functions 'my-org-mastodon-store-link))
 #+END_SRC
 
+* License: GPLv3
+
+This work is licensed for use under [[https://www.gnu.org/licenses/gpl-3.0.txt][GPLv3]].
+
 * Tasks
 ** STRT [#B] Consistently use my-with-*-leader
 
