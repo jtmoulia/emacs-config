@@ -434,6 +434,13 @@ Greatly increase the disk space limits granted Emacs undo history:
      "e" 'eshell
      "i" 'ielm)
 
+    ;; global frame keybindings
+    (general-nmap
+      :prefix (my-with-global-leader "F")
+      "n" 'make-frame-command
+      "o" 'other-frame
+      "d" 'delete-frame)
+
     ;; global yankers
     (general-nmap
       :prefix (my-with-global-leader "y")
@@ -689,6 +696,28 @@ Using =ripgrep= to search across multiple files.
 #+End_src
 
 ** vterm & eshell & eat
+
+Leading with some configuration for eshell
+
+#+begin_src  elisp
+  (use-package eshell
+    :straight nil
+    :config
+    (defun my-eshell-here ()
+      "Open eshell in current buffer's directory."
+      (interactive)
+      (let ((dir (file-name-directory
+                  (or (buffer-file-name)
+                      default-directory))))
+        (eshell)
+        (unless (string= dir default-directory)
+          (eshell/cd dir)
+  	(eshell-send-input))))
+
+    (my-launchers "E" 'my-eshell-here))
+#+end_src
+
+Configuring third party terminal alternatives:
 
 #+begin_src emacs-lisp
   (use-package vterm
