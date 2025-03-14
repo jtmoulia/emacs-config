@@ -450,8 +450,9 @@ Greatly increase the disk space limits granted Emacs undo history:
     (general-nmap
       :prefix (my-with-global-leader "b")
       "b" 'switch-to-buffer
-      "d" 'kill-this-buffer
-      "D" 'kill-buffer
+      "d" 'kill-buffer-and-window
+      "D" 'kill-current-buffer
+      "k" 'kill-buffer
       "p" 'previous-buffer
       "n" 'next-buffer)
 
