@@ -347,6 +347,7 @@ Greatly increase the disk space limits granted Emacs undo history:
     :after undo-fu
     :custom
     (evil-undo-system 'undo-fu)
+    (evil-want-fine-undo t)
     (evil-want-keybinding nil)
     (evil-want-integration t)
     (evil-respect-visual-line-mode t)
