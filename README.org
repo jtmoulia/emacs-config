@@ -395,6 +395,11 @@ Greatly increase the disk space limits granted Emacs undo history:
   (defcustom my-local-leader-key ","
     "Local leader key, specific to the current mode.")
 
+  (use-package key-chord
+    :config
+    (key-chord-mode 1)
+    (key-chord-define evil-insert-state-map "jk" 'evil-normal-state))
+
   (use-package general
     :config
     (general-evil-setup)
@@ -661,6 +666,8 @@ Cover projectile commands with ivy using =counsel-projectile=.
     :after (general)
     :custom
     (projectile-project-search-path (list (expand-file-name "~/src")))
+    ;; See issue https://github.com/bbatsov/projectile/issues/1788
+    (projectile-git-fd-args "-H -0 -E .git -tf")
     :config
     (projectile-mode t))
 #+end_src
