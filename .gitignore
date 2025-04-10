@@ -1,3 +1,4 @@
 init.el
 ltximg/
 .aider*
+node_modules/

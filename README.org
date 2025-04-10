@@ -1833,10 +1833,9 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     :custom
     (gptel-default-mode 'org-mode)
     (gptel-org-branching-context t)
-
-    ;; Using mini for savings
-    (gptel-model "claude-3-5-sonnet-20241022")
+    (gptel-model "claude-3-7-sonnet-20250219")
     (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
+    (gptel-include-tool-results t)
 
     :config
     ;; (gptel-make-ollama "Ollama"
@@ -1848,8 +1847,82 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       :stream t
       :key (memoize (lambda () (my-1pass-get "Anthropic API"))))
 
+    (gptel-make-openai "OpenRouter"	;Any name you want
+      :host "openrouter.ai"
+      :endpoint "/api/v1/chat/completions"
+      :stream t
+      :key (memoize (lambda () (my-1pass-get "OpenRouter API")))
+      :models '(mistralai/mixtral-8x7b-instruct
+  	      meta-llama/llama-4-maverick
+  	      google/gemini-2.5-pro-preview-03-25))
+
     (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
     (add-hook 'gptel-post-response-functions 'gptel-end-of-response))
+#+end_src
+
+*** mcp.el
+
+Integrate gptel with MCP for tool use via [[https://github.com/lizqwerscott/mcp.el][mcp.el]].
+
+#+begin_src emacs-lisp
+  (use-package mcp
+    :straight (:host github :repo "lizqwerscott/mcp.el")
+    :defer t
+
+    :custom
+    (mcp-hub-servers
+     '(("fetch" . (:command "uvx" :args ("mcp-server-fetch")))
+       ("filesystem" . (:command "npx" :args ("-y" "@modelcontextprotocol/server-filesystem" "/home/jtmoulia/Documents/"  "/home/jtmoulia/src/")))
+       ("runpy" . (:command
+  		 "deno"
+  		 :args
+  		 ("run"
+  		  "-N"
+  		  "-R=node_modules"
+  		  "-W=node_modules"
+  		  "--node-modules-dir=auto"
+  		  "jsr:@pydantic/mcp-run-python"
+  		  "stdio")))))
+
+    :config
+    (defun gptel-mcp-register-tool ()
+      (interactive)
+      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
+        (mapcar #'(lambda (tool)
+  		  (apply #'gptel-make-tool
+  			 tool))
+  	      tools)))
+
+    (defun gptel-mcp-use-tool ()
+      (interactive)
+      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
+        (mapcar #'(lambda (tool)
+  		  (let ((path (list (plist-get tool :category)
+  				    (plist-get tool :name))))
+  		    (push (gptel-get-tool path)
+  			  gptel-tools)))
+  	      tools)))
+
+    (defun gptel-mcp-close-use-tool ()
+      (interactive)
+      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
+        (mapcar #'(lambda (tool)
+  		  (let ((path (list (plist-get tool :category)
+  				    (plist-get tool :name))))
+  		    (setq gptel-tools
+  			  (cl-remove-if #'(lambda (tool)
+  					    (equal path
+  						   (list (gptel-tool-category tool)
+  							 (gptel-tool-name tool))))
+  					gptel-tools))))
+  	      tools)))
+
+    (defun my-gptel-mcp-start ()
+      (interactive)
+      (mcp-hub-start-all-server)
+      (gptel-mcp-register-tool)
+      (setq gptel-tools '())
+      (gptel-mcp-use-tool)))
 #+end_src
 
 ** ChatGPT: chatgpt-shell
