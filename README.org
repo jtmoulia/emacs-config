@@ -456,8 +456,8 @@ Greatly increase the disk space limits granted Emacs undo history:
     (general-nmap
       :prefix (my-with-global-leader "b")
       "b" 'switch-to-buffer
-      "d" 'kill-buffer-and-window
-      "D" 'kill-current-buffer
+      "d" 'kill-current-buffer
+      "D" 'kill-buffer-and-window
       "k" 'kill-buffer
       "p" 'previous-buffer
       "n" 'next-buffer)
@@ -1114,7 +1114,7 @@ Custom agendas are managed using =org-super-agenda=.
     ;; TODO: refactor paths to var
     (deft-directory (expand-file-name "~/Sync/org/notes"))
     :config
-    (general-nmap :keymaps 'deft-mode "q" 'kill-this-buffer))
+    (general-nmap :keymaps 'deft-mode "q" 'kill-current-buffer))
 #+end_src
 
 TODO: is this redundant with denote?
