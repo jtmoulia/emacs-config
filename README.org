@@ -271,8 +271,11 @@ NOTE: Fira Code must be installed before using.
 
 #+begin_src emacs-lisp
   ;; WARNING: Depends on Fira Code being installed!
-  ;; Set the font size [slightly larger in MacOS]
-  (setq my-font-size (if (string-equal system-type "darwin") 11 10))
+  ;; Set the font size [slightly larger in MacOS and SAM the 4K]
+  (setq my-font-size
+        (cond ((string= system-type "darwin") 11)
+  	    ((string= (system-name) "sam") 11)
+  	    (t 10)))
 
 
   (setq my-font "Fira Code")
