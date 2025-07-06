@@ -264,7 +264,15 @@ My favorite theme for a minute has been [[https://github.com/dracula/emacs][drac
 
 #+begin_src emacs-lisp
   (use-package dracula-theme
-    :config (load-theme 'dracula t))
+    :config
+    (require 'color)
+    (load-theme 'dracula t)
+    ;; Lighten up the comments by 50%
+    (let* ((orig "#6272a4")
+  	 (brighter (color-lighten-name orig 50)))
+      (custom-set-faces
+       `(font-lock-comment-face ((t (:foreground ,brighter :slant italic))))
+       `(font-lock-comment-delimiter-face ((t (:foreground ,brighter)))))))
 #+end_src
 
 NOTE: Fira Code must be installed before using.
@@ -276,7 +284,6 @@ NOTE: Fira Code must be installed before using.
         (cond ((string= system-type "darwin") 11)
   	    ((string= (system-name) "sam") 11)
   	    (t 10)))
-
 
   (setq my-font "Fira Code")
   (setq my-variable-width-font "Noto Sans")
@@ -1218,6 +1225,10 @@ out of hand.
     (popper-mode 1)
     (popper-echo-mode 1)
     :config
+    ;; Use a fixed default height in termux
+    (if (string= system-type 'android)
+        (setq popper-window-height 10))
+
     (general-nmap
       :prefix "SPC"
       "~" 'popper-toggle)
@@ -1831,6 +1842,11 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       "l" 'gptel-menu
       "s" 'gptel-org-set-topic
       "S" 'gptel-org
+      "a" 'gptel-add)
+
+    (general-vmap
+      :keymap org-mode-map
+      :prefix (my-with-global-leader "l")
       "a" 'gptel-add)
 
     :custom
