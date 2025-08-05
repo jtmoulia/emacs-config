@@ -863,6 +863,13 @@ Define keybindings for org mode.
       "s" 'my-org-todo-start
       "k" 'my-org-todo-kill)
 
+    ;; org "add" keybindings
+    (general-nmap
+      :keymaps 'org-mode-map
+      :prefix ", a"
+      "n" 'org-add-note
+      "t" 'org-timestamp)
+
     ;; org priority keybindings
     (general-nmap
       :keymaps 'org-mode-map
@@ -920,9 +927,9 @@ Define keybindings for org mode.
 
     (general-nmap
       :keymaps 'org-agenda-mode-map
-      :prefix ","
+      :prefix ", d"
       "d t" 'org-agenda-schedule
-      "t t" 'org-agenda-todo)
+      "d i" 'org-timestamp)
 
     (my-launchers "a" 'org-agenda-execute))
 #+end_src
@@ -935,7 +942,10 @@ Define keybindings for org mode.
     :hook ((org-mode . org-indent-mode)
   	 (org-mode . flyspell-mode)
   	 (org-mode . visual-line-mode)
-  	 (org-mode . variable-pitch-mode))
+  	 ;; I'm a variable-pitch enjoyer,
+  	 ;; but it doesn't play well with org-indent-mode
+  	 ;; (org-mode . variable-pitch-mode)
+  	 )
 
     :custom
     (org-directory (expand-file-name "org" my-sync-dir))
@@ -977,9 +987,13 @@ Define keybindings for org mode.
     (org-confirm-babel-evaluate nil)
 
     :config
-    (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
-    (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
-    (set-face-attribute 'org-code nil :inherit 'fixed-pitch)
+    ;; for interval-width and org-indent
+    ;; (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
+    ;; (set-face-attribute 'org-code nil :inherit 'fixed-pitch)
+    ;; ;; Causing an error, perhaps because org indent mode isn't loaded?
+    ;; (with-eval-after-load 'org-indent
+    ;;   (set-face-attribute 'org-indent nil :inherit '(org-hide fixed-pitch)))
 
     (setq my//org-capture-my-todo-file "agenda/mine.org")
     (setq my//org-capture-regard-todo-file "agenda/ht.org")
