@@ -1563,6 +1563,18 @@ TODO: Jupyter integration not currently working; disabled
       :straight (:build (:not native-compile)))
 #+end_src
 
+** Rust: is Rustic
+
+[[https://github.com/emacs-rustic/rustic][Rustic]] (based on [[https://github.com/rust-lang/rust-mode][rust-mode]]) for some oxidized development.
+
+NOTE: this depends on =rust-analyzer= as an LSP server.
+
+#+begin_src emacs-lisp
+  (use-package rustic
+    :custom
+    (rustic-lsp-client 'eglot))
+#+end_src
+
 ** Markdown: markdown-mode
 
 Using =jrblevin/markdown-mode= to handle markdown documents.
@@ -1887,7 +1899,9 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
       :key (memoize (lambda () (my-1pass-get "OpenRouter API")))
       :models '(mistralai/mixtral-8x7b-instruct
   	      meta-llama/llama-4-maverick
-  	      google/gemini-2.5-pro-preview-03-25))
+  	      google/gemini-2.5-pro-preview-03-25
+  	      deepseek/deepseek-chat-v3-0324
+  	      deepseek/deepseek-r1))
 
     (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
     (add-hook 'gptel-post-response-functions 'gptel-end-of-response))
@@ -1904,18 +1918,32 @@ Integrate gptel with MCP for tool use via [[https://github.com/lizqwerscott/mcp.
 
     :custom
     (mcp-hub-servers
-     '(("fetch" . (:command "uvx" :args ("mcp-server-fetch")))
-       ("filesystem" . (:command "npx" :args ("-y" "@modelcontextprotocol/server-filesystem" "/home/jtmoulia/Documents/"  "/home/jtmoulia/src/")))
-       ("runpy" . (:command
-  		 "deno"
+     '(("fetch" .
+        (:command "uvx" :args ("mcp-server-fetch")))
+       ("arxiv" .
+        (:command
+         "uvx"
+         :args
+         ("arxiv-mcp-server")))
+       ("fhirmcp" .
+        (:command
+         "uv"
+         :args
+         ("run" "fhirmcp" "serve" "--stdio")))
+       ("filesystem" .
+        (:command
+         "npx"
+         :args
+         ("-y"
+  	"@modelcontextprotocol/server-filesystem"
+  	"/home/jtmoulia/Documents/"
+  	"/home/jtmoulia/src/")))
+       ("codemcp" . (:command
+  		 "uvx"
   		 :args
-  		 ("run"
-  		  "-N"
-  		  "-R=node_modules"
-  		  "-W=node_modules"
-  		  "--node-modules-dir=auto"
-  		  "jsr:@pydantic/mcp-run-python"
-  		  "stdio")))))
+  		 ("--from"
+  		  "git+https://github.com/ezyang/codemcp@prod"
+  		  "codemcp")))))
 
     :config
     (defun gptel-mcp-register-tool ()
@@ -1956,6 +1984,18 @@ Integrate gptel with MCP for tool use via [[https://github.com/lizqwerscott/mcp.
       (gptel-mcp-register-tool)
       (setq gptel-tools '())
       (gptel-mcp-use-tool)))
+#+end_src
+
+** Claude Code
+
+Integrate Claude Code with emacs via =stevemolitor/claude-code.el=
+
+#+begin_src emacs-lisp
+  (use-package claude-code
+    :ensure t
+    :straight (:host github :repo "stevemolitor/claude-code.el")
+    :config (claude-code-mode)
+    :bind-keymap ("C-c c" . claude-code-command-map))
 #+end_src
 
 ** ChatGPT: chatgpt-shell
