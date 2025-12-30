@@ -916,20 +916,41 @@ Define keybindings for org mode.
     ;; org-agenda keybindings
     (general-nmap
       :keymaps 'org-agenda-mode-map
+      "RET" 'org-agenda-goto
       "q" 'org-agenda-exit
       "j" 'org-agenda-next-line
       "k" 'org-agenda-previous-line
       "g j" 'org-agenda-next-item
       "g k" 'org-agenda-previous-item
+      "g r" 'org-agenda-redo
       "g H" 'evil-window-top
       "g M" 'evil-window-middle
-      "g L" 'evil-window-bottom)
+      "g L" 'evil-window-bottom
+      ", A" 'org-agenda-archive)
 
     (general-nmap
       :keymaps 'org-agenda-mode-map
       :prefix ", d"
-      "d t" 'org-agenda-schedule
-      "d i" 'org-timestamp)
+      "s" 'org-agenda-schedule)
+
+    ;; org priority keybindings
+    (general-nmap
+      :keymaps 'org-agenda-mode-map
+      :prefix ", p"
+      "p" 'org-agenda-priority
+      "j" 'org-agenda-priority-up
+      "k" 'org-agenda-priority-down)
+
+    ;; org todo keybindings
+    (general-nmap
+      :keymaps 'org-agenda-mode-map
+      :prefix ", t"
+      "T" 'org-agenda-todo
+      "t" 'my-org-agenda-todo-todo
+      "d" 'my-org-agenda-todo-done
+      "w" 'my-org-agenda-todo-wait
+      "s" 'my-org-agenda-todo-start
+      "k" 'my-org-agenda-todo-kill)
 
     (my-launchers "a" 'org-agenda-execute))
 #+end_src
@@ -1059,6 +1080,31 @@ Define keybindings for org mode.
       "Set the current subtree todo status to KILL"
       (interactive)
       (org-todo "KILL"))
+
+    (defun my-org-agenda-todo-done ()
+      "Set the current subtree todo status to DONE"
+      (interactive)
+      (org-agenda-todo "DONE"))
+
+    (defun my-org-agenda-todo-start ()
+      "Set the current subtree todo status to STRT"
+      (interactive)
+      (org-agenda-todo "STRT"))
+
+    (defun my-org-agenda-todo-wait ()
+      "Set the current subtree todo status to WAIT"
+      (interactive)
+      (org-agenda-todo "WAIT"))
+
+    (defun my-org-agenda-todo-todo ()
+      "Set the current subtree todo status to TODO"
+      (interactive)
+      (org-agenda-todo "TODO"))
+
+    (defun my-org-agenda-todo-kill ()
+      "Set the current subtree todo status to KILL"
+      (interactive)
+      (org-agenda-todo "KILL"))
 
     ;; org-babel config
     (org-babel-do-load-languages
