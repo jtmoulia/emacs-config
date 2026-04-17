@@ -85,6 +85,14 @@ Define variables specific to this configuration.
     "The path to my synchronized directories.")
 #+end_src
 
+Ensure we have commonly used =HOME= paths.
+
+#+begin_src emacs-lisp
+  (dolist (path '("~/.local/bin"
+                  "~/bin"))
+    (add-to-list 'load-path (expand-file-name path)))
+#+end_src
+
 ** Garbage Collection Tuning
 
 The default =gc-cons-threshold= of 800000 is like 8MB; super
@@ -1546,6 +1554,13 @@ Use the souped up ipython as the Python interpreter.
 
     (when (executable-find "hatch")
       (setq org-babel-python-command "hatch run python")))
+
+  (defun my-open-ipython-uv-repl ()
+    "Open an IPython REPL using uv."
+    (interactive)
+    (let ((python-shell-interpreter "uv")
+          (python-shell-interpreter-args "run ipython -i --simple-prompt"))
+      (run-python)))
 
   (defun my-open-ipython-poetry-repl ()
     "Open an IPython REPL using poetry."
