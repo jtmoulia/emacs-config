@@ -1,4 +1,5 @@
 init.el
+lisp/
 ltximg/
 .aider*
 node_modules/
