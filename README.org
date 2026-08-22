@@ -653,8 +653,11 @@ Flyspell / aspell are used for spellchecking. The personal dictionary,
     (ispell-extra-args '("-W" "3" "--run-together" "--sug-mode=ultra"))
 
     :general
+    ;; Intentional vim-like top-level "z" prefix (spell), not a leader;
+    ;; kept for muscle memory, documented here for which-key
     (general-nmap
       :prefix "z"
+      :which-key "spell"
       "S" 'my-flyspell-save-word
       "f" 'flyspell-correct-word-before-point
       "n" 'flyspell-goto-next-error)
@@ -1249,6 +1252,8 @@ Custom agendas are managed using =org-super-agenda=.
 
 #+begin_src emacs-lisp
   (use-package deft
+    :defer t
+    :commands (deft)
     :init (my-launchers "n" 'deft)
     :custom
     (deft-recursive t)
@@ -1264,6 +1269,8 @@ TODO: is this redundant with denote?
 
 #+begin_src emacs-lisp
   (use-package denote
+    :defer t
+    :commands (denote-open-or-create denote)
     :init (my-launchers "N" 'denote-open-or-create)
     :custom
     ;; TODO: refactor paths to var
@@ -2236,6 +2243,8 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
 
 #+begin_src emacs-lisp
   (use-package elfeed
+    :defer t
+    :commands (elfeed elfeed-search)
     :custom
     (elfeed-search-filter "@6-months-ago +unread")
     ;; use synchronized folder for elfeed
@@ -2251,9 +2260,11 @@ The list of feeds is defined in =Sync/org/elfeed.org= (as supported by
     (add-hook 'elfeed-search-mode-hook #'elfeed-update)
     (my-launchers "r" #'elfeed)
 
-    ;; Stick with the default SPC behavior
-    (general-unbind 'normal elfeed-search-mode-map "SPC")
-    (general-unbind 'normal elfeed-show-mode-map "SPC"))
+    ;; Keep SPC as leader in elfeed by not shadowing it;
+    ;; previous general-unbind broke which-key — removed
+    ;; (general-unbind 'normal elfeed-search-mode-map "SPC")
+    ;; (general-unbind 'normal elfeed-show-mode-map "SPC")
+    )
 #+end_src
 
 *** elfeed-org
