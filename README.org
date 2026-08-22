@@ -1736,9 +1736,11 @@ default value and 1Password was never consulted.
     :straight (:host github :repo "dlobraico/auth-source-1password")
     :config
     (auth-source-1password-enable)
-    ;; NOTE: appended, so authinfo.gpg stays primary and 1Password is only
-    ;; consulted on a miss -- a locked `op' never blocks a normal lookup.
-    (add-to-list 'auth-sources '1password t))
+    ;; NOTE: `auth-source-1password-enable' pushes 1password onto the FRONT
+    ;; of `auth-sources', so add-to-list with APPEND is a no-op. Move it to
+    ;; the back explicitly, keeping authinfo.gpg primary so a locked `op'
+    ;; never sits in front of a lookup that would have succeeded anyway.
+    (setq auth-sources (append (remq '1password auth-sources) '(1password))))
 
   ;; Example migration (uncomment after testing):
   ;; (setq auth-sources '(1password "~/.authinfo.gpg"))
