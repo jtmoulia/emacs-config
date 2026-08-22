@@ -258,7 +258,8 @@ Various editor tweaks. Up the error level, auto-close delimiters, and disable me
     (tool-bar-mode -1))
 
   ;; don't use tab characters
-  (setq indent-tabs-mode nil)
+  ;; NOTE: buffer-local, so this needs setq-default to apply everywhere
+  (setq-default indent-tabs-mode nil)
 
   ;; delete trailing whitespace only in programming buffers
   ;; For other modes, use ws-butler if installed:
@@ -779,7 +780,7 @@ Use origami for folding across modes, e.g. python-mode.
 #+begin_src emacs-lisp
   (use-package origami
     :config
-    (origami-mode))
+    (global-origami-mode 1))
 #+end_src
 
 ** Spellchecking: flyspell
@@ -824,7 +825,7 @@ Flyspell / aspell are used for spellchecking. The personal dictionary,
     :init
     (setq tab-always-indent 'complete)
     :config
-    (corfu-mode 1))
+    (global-corfu-mode 1))
 #+end_src
 
 ** Snippets: yasnippet
@@ -912,10 +913,13 @@ Using =ripgrep= to search across multiple files.
 
 Leading with some configuration for eshell
 
-#+begin_src  elisp
+#+begin_src emacs-lisp
   (use-package eshell
     :straight nil
-    :config
+    :defer t
+    ;; NOTE: :init, not :config — eshell is deferred, so the launcher and
+    ;; the command it points at must exist before eshell is ever loaded.
+    :init
     (defun my-eshell-here ()
       "Open eshell in current buffer's directory."
       (interactive)
@@ -940,7 +944,9 @@ Configuring third party terminal alternatives:
 
   (use-package eat
     :config
-    (eat-eshell-mode)
+    ;; NOTE: pass 1 explicitly — a bare (eat-eshell-mode) toggles, which
+    ;; turns it back off whenever init.el is reloaded.
+    (eat-eshell-mode 1)
     (setq eshell-visual-commands '()))
 #+end_src
 
@@ -1884,7 +1890,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 
 #+begin_src emacs-lisp
   (use-package markdown-mode
-    :mode ("*\\.md" . gfm-mode)
+    :mode ("\\.md\\'" . gfm-mode)
     :hook (markdown-mode . visual-line-mode)
     :init (setq markdown-command "multimarkdown"))
 #+end_src
