@@ -983,8 +983,6 @@ Configuring third party terminal alternatives:
 
   (use-package eat
     :config
-    ;; NOTE: pass 1 explicitly — a bare (eat-eshell-mode) toggles, which
-    ;; turns it back off whenever init.el is reloaded.
     (eat-eshell-mode 1)
     (setq eshell-visual-commands '()))
 #+end_src
