@@ -718,12 +718,17 @@ Cover projectile commands with ivy using =counsel-projectile=.
 #+begin_src emacs-lisp
   (use-package projectile
     :after (general)
+    :defer t
+    :commands (projectile-mode projectile-project-p)
     :custom
     (projectile-project-search-path (list (expand-file-name "~/src")))
     ;; See issue https://github.com/bbatsov/projectile/issues/1788
     (projectile-git-fd-args "-H -0 -E .git -tf")
     :config
-    (projectile-mode t))
+    (projectile-mode +1)
+    ;; NOTE: native project.el is available as alternative; projectile
+    ;; kept for fd args + counsel-projectile integration
+    )
 #+end_src
 
 =counsel-projectile= package config:
