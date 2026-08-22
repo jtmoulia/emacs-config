@@ -605,7 +605,8 @@ The command pallete selector is =ivy= with =counsel= shims.
     ;; eshell counsel bindings (move to emacs specific config)
     (general-nmap
        :keymaps 'eshell-mode-map
-       :prefix ","
+       :prefix my-local-leader-key
+       :which-key "eshell"
        "r" (lambda () (my-run-in-evil-insert-mode 'counsel-esh-history))
        ;; TODO: Need to switch to insert to clear
        "c" (lambda () (my-run-in-evil-insert-mode 'esh/clear))))
@@ -835,7 +836,8 @@ Define keybindings for org mode.
     ;; org mode leader bindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ","
+      :prefix my-local-leader-key
+      :which-key "org"
       "A" 'org-archive-subtree
       "C" 'org-ctrl-c-ctrl-c)
 
@@ -848,6 +850,7 @@ Define keybindings for org mode.
     (general-nmap
       :keymaps 'org-mode-map
       :prefix (my-with-local-leader "c")
+      :which-key "checkbox"
       "c" 'org-ctrl-c-ctrl-c
       "x" 'org-toggle-checkbox
       "X" 'my-org-toggle-checkbox-with-prefix)
@@ -856,6 +859,7 @@ Define keybindings for org mode.
     (general-nmap
       :keymaps 'org-mode-map
       :prefix (my-with-local-leader "e")
+      :which-key "edit/export"
       "e" 'org-edit-special
       "t" 'org-babel-tangle
       "b" 'org-babel-execute-buffer
@@ -865,32 +869,37 @@ Define keybindings for org mode.
     ;; org edit soure mode top-level bindings
     (general-nmap
       :keymaps 'org-src-mode-map
-      :prefix ","
+      :prefix my-local-leader-key
+      :which-key "org-src"
       "c" 'org-edit-src-abort)
 
     ;; org edit soure mode bindings
     (general-nmap
       :keymaps 'org-src-mode-map
-      :prefix ", e"
+      :prefix (my-with-local-leader "e")
+      :which-key "edit"
       "e" 'org-edit-src-exit
       "k" 'org-edit-src-abort)
 
     ;; org scheduling keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", d"
+      :prefix (my-with-local-leader "d")
+      :which-key "date"
       "s" 'org-schedule)
 
     ;; org property keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", x"
+      :prefix (my-with-local-leader "x")
+      :which-key "property"
       "p" 'org-set-property)
 
     ;; org todo keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", t"
+      :prefix (my-with-local-leader "t")
+      :which-key "todo"
       "T" 'org-todo
       "t" 'my-org-todo-todo
       "d" 'my-org-todo-done
@@ -901,14 +910,16 @@ Define keybindings for org mode.
     ;; org "add" keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", a"
+      :prefix (my-with-local-leader "a")
+      :which-key "add"
       "n" 'org-add-note
       "t" 'org-timestamp)
 
     ;; org priority keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", p"
+      :prefix (my-with-local-leader "p")
+      :which-key "priority"
       "p" 'org-priority
       "j" 'org-priority-up
       "k" 'org-priority-down)
@@ -916,7 +927,8 @@ Define keybindings for org mode.
     ;; org header keybindings
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", h"
+      :prefix (my-with-local-leader "h")
+      :which-key "heading"
       "s" 'counsel-org-goto
       "<" 'org-promote-subtree
       ">" 'org-demote-subtree)
@@ -924,7 +936,8 @@ Define keybindings for org mode.
     ;; org links
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", l"
+      :prefix (my-with-local-leader "l")
+      :which-key "link"
       "l" 'org-insert-link
       "n" 'org-next-link
       "p" 'org-prev-link
@@ -932,19 +945,22 @@ Define keybindings for org mode.
 
     (general-vmap
       :keymaps 'org-mode-map
-      :prefix ", l"
+      :prefix (my-with-local-leader "l")
+      :which-key "link"
       "l" 'org-insert-link)
 
     ;; org search
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", s"
+      :prefix (my-with-local-leader "s")
+      :which-key "search"
       "h" 'counsel-org-goto)
 
     ;; org fragment previews
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", p"
+      :prefix (my-with-local-leader "P")
+      :which-key "preview"
       "l" 'org-latex-preview
       "i" 'org-toggle-inline-images)
 
@@ -965,13 +981,15 @@ Define keybindings for org mode.
 
     (general-nmap
       :keymaps 'org-agenda-mode-map
-      :prefix ", d"
+      :prefix (my-with-local-leader "d")
+      :which-key "date"
       "s" 'org-agenda-schedule)
 
     ;; org priority keybindings
     (general-nmap
       :keymaps 'org-agenda-mode-map
-      :prefix ", p"
+      :prefix (my-with-local-leader "p")
+      :which-key "priority"
       "p" 'org-agenda-priority
       "j" 'org-agenda-priority-up
       "k" 'org-agenda-priority-down)
@@ -979,7 +997,8 @@ Define keybindings for org mode.
     ;; org todo keybindings
     (general-nmap
       :keymaps 'org-agenda-mode-map
-      :prefix ", t"
+      :prefix (my-with-local-leader "t")
+      :which-key "todo"
       "T" 'org-agenda-todo
       "t" 'my-org-agenda-todo-todo
       "d" 'my-org-agenda-todo-done
@@ -1257,7 +1276,8 @@ an org file. The eponymous entrypoint is bound in org mode to =, s s=.
     :config
     (general-nmap
       :keymaps 'org-mode-map
-      :prefix ", s"
+      :prefix (my-with-local-leader "s")
+      :which-key "search"
       "s" 'helm-org-rifle))
 #+end_src
 
@@ -1276,6 +1296,7 @@ The [[https://en.wikipedia.org/wiki/Pomodoro_Technique][pomodoro technique's]] o
     (general-nmap
       :keymaps '(org-mode-map org-agenda-mode-map)
       :prefix (my-with-local-leader "t")
+      :which-key "todo"
       "p" 'org-pomodoro))
 #+end_src
 
@@ -2159,7 +2180,8 @@ Emacs to authenticate).
 
     (general-nmap
       :keymaps 'chatgpt-shell-mode-map
-      :prefix ","
+      :prefix my-local-leader-key
+      :which-key "chatgpt"
       "c" 'chatgpt-shell-clear-buffer)
 
     (general-imap
@@ -2267,13 +2289,15 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 
     (general-nmap
       :keymaps 'mastodon-mode-map
-      :prefix ", g"
+      :prefix (my-with-local-leader "g")
+      :which-key "go"
       "u" 'mastodon-tl--update
       "p" 'mastodon-profile--show-user)
 
     (general-nmap
       :keymaps 'mastodon-mode-map
-      :prefix ","
+      :prefix my-local-leader-key
+      :which-key "toot"
       "t b" 'mastodon-toot--toggle-boost
       "t f" 'mastodon-toot--toggle-favourite
       "t B" 'mastodon-toot--toggle-bookmark)
@@ -2281,7 +2305,8 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
     ;; Mastodon user interactions
     (general-nmap
       :keymaps 'mastodon-mode-map
-      :prefix ","
+      :prefix my-local-leader-key
+      :which-key "user"
       "u u" 'mastodon-profile--show-user
       "u f" 'mastodon-tl--follow-user
       "u F" 'mastodon-tl--unfollow-user)
