@@ -2359,3 +2359,61 @@ This work is licensed for use under [[https://www.gnu.org/licenses/gpl-3.0.txt][
 
 ** TODO [#C] Spelling shared dictionary
 ** TODO [#B] Check for browser executables when configuring default
+
+** TODO [#A] Startup GC tuning: restore threshold after init
+
+   Bump at [[*Garbage Collection Tuning][Garbage Collection Tuning]] sets
+   =gc-cons-threshold= to 100MiB but never restores it, hurting steady-state
+   pauses. Add =gcmh= or =emacs-startup-hook= reset to 8MiB.
+
+   - [ ] Add =use-package gcmh= with =gcmh-mode 1= or
+     =(add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 8 1024 1024))))=
+   - [ ] Verify =M-x gcmh-mode= or post-startup value via =C-h v gc-cons-threshold=
+
+** TODO [#B] Hygiene: lexical-binding, whitespace, pinning
+
+   Small correctness/CI wins.
+
+   - [ ] Add lexical header: =#+property: header-args:emacs-lisp :lexical t= (or =; -*- lexical-binding: t -*-= in tangled =init.el=)
+   - [ ] Replace =delete-trailing-whitespace= on =write-file-hooks= ([[*Editor Config][Editor Config]]) with =ws-butler= or scope to =prog-mode= only
+   - [ ] Pin =straight=: =straight/versions/default.el= + CI =emacs --batch -l org --eval '(org-babel-tangle)'= check for drift
+
+** TODO [#B] Ivy/Counsel trim: drop helm-org-rifle duplication
+
+   Stack is =ivy= + =counsel= + =counsel-projectile= + =amx= + =helm-org-rifle=.
+   =helm-org-rifle= ([[*Org search: helm-org-rifle][Org search: helm-org-rifle]]) duplicates =counsel-org-goto= you already bind on =, s h=.
+
+   - [ ] Decide: keep ivy stack and drop =helm-org-rifle=, or migrate to =vertico+consult+orderless+marginalia=
+   - [ ] If keeping ivy, remove =helm-org-rifle= block and =, s s= binding, keep =counsel-org-goto=
+   - [ ] If migrating, replace =ivy/counsel/amx= with =vertico/consult/orderless/marginalia/consult-ripgrep=
+
+** TODO [#B] Projectile: defer and evaluate project.el
+
+   =projectile-mode t= at startup ([[*Projects: projectile][Projects: projectile]]) is eager. Evaluate native =project.el= vs =projectile=.
+
+   - [ ] Add =:defer t= / =:commands= and enable on demand, or lazy via =projectile-mode= hook
+   - [ ] Document decision: keep =projectile= for =fd= args / =counsel-projectile=, or drop in favor of =project.el= (Emacs 30)
+
+** TODO [#A] Secrets: consolidate on auth-source-1password
+
+   =my-1pass-get= ([[*Secrets: 1password][Secrets: 1password]]) shells out per call; mixes with =smtpmail-auth-credentials= =authinfo.gpg= ([[*Email: mu4e][Email: mu4e]]).
+
+   - [ ] Add =use-package auth-source-1password= and configure =auth-sources=
+   - [ ] Migrate =gptel=, =smtpmail=, =mu4e= to auth-source, remove raw =my-1pass-get= calls
+   - [ ] Related: [[*Fix mu4e gmail send password][Fix mu4e gmail send password]] and [[*Configure mu4e to use isync over offlineimap][Configure mu4e to use isync over offlineimap]]
+
+** TODO [#B] Consistency leftovers: z, elfeed, defer
+
+   Follow-ups to which-key work.
+
+   - [ ] Document =z= flyspell prefix ([[*Spellchecking: flyspell][Spellchecking: flyspell]]) as intentional vim chord or move to =, s=
+   - [ ] Fix =elfeed= =general-unbind "SPC"= ([[*RSS: elfeed][RSS: elfeed]]) which breaks which-key — use ignore or which-key filter
+   - [ ] Audit =use-package= blocks: add =:defer t= / =:commands= to =magit=, =elfeed=, =mastodon=, =deft=, =denote= where eager
+
+** TODO [#C] Literate split: modular tangle
+
+   1728 lines / 69 blocks in one file hurts locality (e.g. [[*Keybindings: general evil][Keybindings: general evil]] TODO).
+
+   - [ ] Draft layout: =core.el=, =org.el=, =mail.el=, =completion.el= via =#+include:= or multiple =:tangle= targets
+   - [ ] Keep single =M-x org-babel-tangle= entry point
+   - [ ] Evaluate =use-package noweb= / =org-transclusion= alternatives
