@@ -58,6 +58,18 @@ writes all blocks to =init.el=; for modular splits, override per-block
 with =:tangle ./lisp/core.el= etc. and add =#+include: "lisp/core.org"= lines
 (see [[*Literate Structure: modular tangle][Literate Structure]]).
 
+Install is via =~/.dotfiles= (symlinks =init.el= and =lisp/= to =~/.config/emacs/=, installs deps below, runs =org-babel-tangle=). Manual steps if needed:
+
+#+begin_src sh
+  ln -s ~/src/hogmacs/init.el ~/.config/emacs/init.el
+  ln -s ~/src/hogmacs/lisp ~/.config/emacs/lisp
+  pikaur -Syu ripgrep ttf-fira-code 1password-cli mu python-pyright jupyter-console
+  npm install -g @agentclientprotocol/claude-agent-acp
+  emacs --batch -l org --eval '(org-babel-tangle-file "~/src/hogmacs/README.org")'
+  # first start needs network for straight; then:
+  emacsclient --eval '(load-file user-init-file)' # or systemctl --user restart emacs
+#+end_src
+
 *** Literate Structure: modular tangle (scaffold)
 
 Current file is 1728 lines / 69 tangled blocks — intentionally kept as one
@@ -430,6 +442,12 @@ Greatly increase the disk space limits granted Emacs undo history:
     :custom
     (evil-collection-setup-minibuffer t)
     (evil-collection-calendar-want-org-bindings t)
+    ;; RET submits in insert state (not normal) across REPL-like buffers
+    ;; (eshell, agent-shell/shell-maker, comint, ielm, ...); S-RET always
+    ;; inserts a newline regardless of state.
+    (evil-collection-binding-overrides
+     '((repl-submit  :state insert)
+       (repl-newline :state normal)))
     :straight (evil-collection :type git
   			     :host github
   			     :repo "emacs-evil/evil-collection")
@@ -2165,9 +2183,8 @@ Emacs to authenticate).
      (agent-shell-anthropic-make-authentication :login t))
 
     :config
-    ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
-    (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
-    (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
+    ;; RET submit/newline behavior is inherited from `shell-maker-mode-map'
+    ;; via `evil-collection' (see `evil-collection-binding-overrides').
 
     ;; Configure *agent-shell-diff* buffers to start in Emacs state
     (add-hook 'diff-mode-hook
