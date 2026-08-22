@@ -52,11 +52,11 @@ Extended glyphs must be pulled manually by calling
 
 *** Config Setup
 
-This config can be tangled to =init.el= using the command
-=(org-babel-tangle)=. The default header =#+PROPERTY: header-args:emacs-lisp :tangle ./init.el=
-writes all blocks to =init.el=; for modular splits, override per-block
-with =:tangle ./lisp/core.el= etc. and add =#+include: "lisp/core.org"= lines
-(see [[*Literate Structure: modular tangle][Literate Structure]]).
+One =(org-babel-tangle)= writes the whole config. The file-level
+=#+PROPERTY: header-args:emacs-lisp :tangle ./init.el= sends blocks to
+=init.el= by default; blocks that override it with =:tangle
+./lisp/core.el= and friends go to their module instead (see
+[[*Literate Structure: modular tangle][Literate Structure]]).
 
 Install is via =~/.dotfiles= (symlinks =init.el= and =lisp/= to =~/.config/emacs/=, installs deps below, runs =org-babel-tangle=). Manual steps if needed:
 
@@ -81,23 +81,26 @@ tangling concatenates blocks per target in document order.
   ;;; init.el --- Hogmacs config, tangled from README.org -*- lexical-binding: t; -*-
 #+end_src
 
-*** Literate Structure: modular tangle (scaffold)
+*** Literate Structure: modular tangle
 
-Current file is 1728 lines / 69 tangled blocks — intentionally kept as one
-file for now to keep =org-babel-tangle= single-command. When to split:
+The split is live. Most blocks still tangle to =init.el= via the
+file-level =#+PROPERTY=; four groups override it per-block and tangle to
+their own module instead:
 
-- =lisp/core.el=  — gc, straight, which-key, general/evil, editor
-- =lisp/completion.el= — ivy/counsel/corfu/yasnippet
-- =lisp/org.el=  — org, capture, agenda, deft/denote
-- =lisp/mail.el=  — mu4e, mu4e-alert
+| Module               | Contents                                    |
+|----------------------+---------------------------------------------|
+| =lisp/core.el=       | gc, straight bootstrap, utility packages    |
+| =lisp/completion.el= | vertico/consult/orderless/marginalia/embark |
+| =lisp/org.el=        | org keybindings, capture, agenda            |
+| =lisp/mail.el=       | mu4e, mu4e-alert                            |
 
-Scaffold (no effect yet — blocks are =:tangle no=):
+Each module is pulled in at the point in =init.el= where it is needed,
+with =(my-load-module "core")= and friends. =README.org= stays the
+single =org-babel-tangle= entry point: one tangle writes =init.el= and
+all four modules.
 
-#+begin_src emacs-lisp :tangle no
-  ;; Example modular entry: (load (expand-file-name "lisp/core.el" user-emacs-directory))
-  ;; To activate split, change a block header to :tangle ./lisp/core.el and add
-  ;; load file to init.el. Keep README.org as single tangle entry point.
-#+end_src
+Everything under =lisp/= is generated and gitignored, exactly like
+=init.el=. Never edit a module directly — the next tangle overwrites it.
 
 ** Conventions
 
@@ -2385,89 +2388,126 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 This work is licensed for use under [[https://www.gnu.org/licenses/gpl-3.0.txt][GPLv3]].
 
 * Tasks
-** TODO [#B] Remove gptel and claude-code in favor of agent-shell
 
-   =gptel= ([[*LLMs: gptel][LLMs: gptel]], =SPC o g= / =SPC l=) and
-   =claude-code= ([[*Claude Code][Claude Code]], =C-c c=) duplicate
-   =agent-shell= ([[*Agent Shell: xenodium/agent-shell][Agent Shell]]).
-   Consolidate on the ACP-based =agent-shell= workflow.
+Status below reflects an audit of the running config (Emacs 30.2), not
+just a read of this file. Items marked DONE were checked against live
+state, with the check noted.
 
-   - [ ] Verify =agent-shell= covers chat, org integration, and MCP needs
-   - [ ] Remove =use-package gptel=, =mcp.el= (=mcp=), and =claude-code= blocks
-   - [ ] Reclaim or leave unbound =SPC o g=, =SPC l=, =C-c c=
+** DONE [#B] Remove gptel and claude-code in favor of agent-shell
+
+   =gptel=, =mcp.el= and =claude-code= are gone; =agent-shell= ([[*Agent Shell: xenodium/agent-shell][Agent Shell]])
+   is the only LLM entry point, on =SPC o s=. =SPC o g=, =SPC l= and
+   =C-c c= are unbound.
+
+** DONE [#A] Startup GC tuning: restore threshold after init
+
+   [[*Garbage Collection Tuning][Garbage Collection Tuning]] raises =gc-cons-threshold= to 100MiB for
+   startup and an =emacs-startup-hook= drops it back to 8MiB. Verified:
+   =gc-cons-threshold= is 8388608 in a running daemon.
+
+** DONE [#B] Ivy/Counsel trim: drop helm-org-rifle duplication
+
+   Migrated to =vertico= + =consult= + =orderless= + =marginalia= +
+   =embark= ([[*Command pallet: vertico + consult (migrated from ivy/counsel)][Command pallet]]). =ivy=, =counsel=, =counsel-projectile=,
+   =amx= and =helm-org-rifle= are all removed; org heading search is
+   =consult-org-heading= on =, h s= / =, s h=.
+
+** DONE [#B] Projectile: defer and evaluate project.el
+
+   =projectile= is =:defer t= with an explicit =:commands= list ([[*Projects: projectile][Projects:
+   projectile]]). Decision recorded in that block: keep =projectile= for
+   its =fd= arguments, drive completion through =consult=.
+
+** DONE [#C] Literate split: modular tangle
+
+   Four modules tangle out of this file and load via =my-load-module=.
+   See [[*Literate Structure: modular tangle][Literate Structure]].
+
+** DONE [#A] Configure mu4e to use isync over offlineimap
+
+   - [X] ensure paths are set up correctly
+   - [X] remove pass from config — credentials now resolve through
+     =auth-sources=
+
+** STRT [#B] Hygiene: lexical-binding, whitespace, pinning
+
+   - [X] Lexical binding: every tangled file now carries a
+     =-*- lexical-binding: t; -*-= cookie on line 1. The =:lexical t=
+     header argument alone did *not* do this — it only governs
+     =org-babel-execute=, not =org-babel-tangle=.
+   - [X] =delete-trailing-whitespace= is scoped to =prog-mode= and hung
+     on =write-file-functions= ([[*Editor Config][Editor Config]]).
+   - [ ] Pin =straight=: write =straight/versions/default.el= via
+     =M-x straight-freeze-versions=, and add a CI check that
+     re-tangling produces no diff.
+
+** STRT [#A] Secrets: consolidate on auth-source-1password
+
+   - [X] =use-package auth-source-1password= actually registers its
+     backend now ([[*Secrets: 1password][Secrets: 1password]]). It was =:defer t= with the
+     enabling call in =:config=, so nothing ever loaded it and
+     =auth-sources= kept its default value.
+   - [X] Removed =smtpmail-auth-credentials=, which smtpmail has not
+     read since Emacs 24.1.
+   - [ ] Replace the remaining =my-1pass-get= call sites with
+     =auth-source-pick-first-password=, then drop =my-1pass-get=.
+   - [ ] Related: [[*Fix mu4e gmail send password][Fix mu4e gmail send password]]
+
+** STRT [#A] Fix mu4e gmail send password
+
+   Sending now goes through =auth-sources= — =~/.authinfo.gpg= first,
+   1Password as fallback. Not yet verified by actually sending mail.
+
+   - [ ] Send a test message from each context and confirm no prompt
+
+** STRT [#B] Consistency leftovers: z, elfeed, defer
+
+   - [X] =z= flyspell prefix documented as an intentional vim-style
+     chord ([[*Spellchecking: flyspell][Spellchecking: flyspell]]).
+   - [X] =elfeed= no longer unbinds =SPC= ([[*RSS: elfeed][RSS: elfeed]]).
+   - [ ] Audit remaining eager =use-package= blocks: =magit=,
+     =mastodon=, =popper=, =activities= still load at startup.
 
 ** STRT [#B] Consistently use my-with-*-leader
 
-** TODO [#A] Fix mu4e gmail send password
+** TODO [#A] Pin Org — straight is shadowing the built-in with a dev build
 
-- Should use 1pass? See =dlobraico/auth-source-1password= for example
+   Despite =(use-package org :straight nil)=, a dependency pulls Org in
+   through straight, so the Org actually loaded is
+   =straight/build/org/org.el= reporting version =10.0-pre= — an
+   unreleased development branch — rather than the 9.7.x that ships with
+   Emacs 30.2. This drives the agenda and capture targets in
+   =~/Sync/org=, so a regression here costs real notes.
 
-#+begin_src emacs-lisp :tangle no
-  (use-package auth-source-1password)
-#+end_src
+   - [ ] Identify which package declares the =org= dependency
+     (=org-super-agenda=, =ox-hugo=, =elfeed-org=, =org-pomodoro= are
+     the candidates)
+   - [ ] Either pin Org to a release tag in
+     =straight/versions/default.el=, or forbid the straight build so the
+     built-in wins
+   - [ ] Verify with =(find-library-name "org")= and =(org-version)=
 
-** STRT [#A] Configure mu4e to use isync over offlineimap
+** TODO [#B] eldoc is also shadowed by a straight build
 
-- [X] ensure paths are set up correctly
-- [ ] remove pass from config
+   =(use-package eldoc)= has no =:straight nil=, so ELPA's =eldoc= is
+   built and loaded instead of the one bundled with Emacs 30.2
+   (=find-library-name= resolves to =straight/build/eldoc/eldoc.el=).
+   Mixing a bundled core library with an ELPA copy is a known source of
+   subtle breakage.
+
+   - [ ] Decide whether anything actually needs the newer =eldoc=; if
+     not, add =:straight nil=
+
+** TODO [#C] my-open-ipython-*-repl would break under byte-compilation
+
+   Both let-bind =python-shell-interpreter= ([[*Python: LSP & eglot & pyright][Python]]) and rely on
+   =python.el= having been loaded so those symbols are special. That
+   holds today because the config is interpreted and =python= is loaded
+   eagerly, but byte-compiling =init.el= would turn them into lexical
+   bindings that =run-python= never sees.
+
+   - [ ] Add =(require 'python)= or explicit =defvar= declarations if
+     byte-compiling the config ever becomes worthwhile
 
 ** TODO [#C] Spelling shared dictionary
 ** TODO [#B] Check for browser executables when configuring default
-
-** TODO [#A] Startup GC tuning: restore threshold after init
-
-   Bump at [[*Garbage Collection Tuning][Garbage Collection Tuning]] sets
-   =gc-cons-threshold= to 100MiB but never restores it, hurting steady-state
-   pauses. Add =gcmh= or =emacs-startup-hook= reset to 8MiB.
-
-   - [ ] Add =use-package gcmh= with =gcmh-mode 1= or
-     =(add-hook 'emacs-startup-hook (lambda () (setq gc-cons-threshold (* 8 1024 1024))))=
-   - [ ] Verify =M-x gcmh-mode= or post-startup value via =C-h v gc-cons-threshold=
-
-** TODO [#B] Hygiene: lexical-binding, whitespace, pinning
-
-   Small correctness/CI wins.
-
-   - [ ] Add lexical header: =#+property: header-args:emacs-lisp :lexical t= (or =; -*- lexical-binding: t -*-= in tangled =init.el=)
-   - [ ] Replace =delete-trailing-whitespace= on =write-file-hooks= ([[*Editor Config][Editor Config]]) with =ws-butler= or scope to =prog-mode= only
-   - [ ] Pin =straight=: =straight/versions/default.el= + CI =emacs --batch -l org --eval '(org-babel-tangle)'= check for drift
-
-** TODO [#B] Ivy/Counsel trim: drop helm-org-rifle duplication
-
-   Stack is =ivy= + =counsel= + =counsel-projectile= + =amx= + =helm-org-rifle=.
-   =helm-org-rifle= ([[*Org search: helm-org-rifle][Org search: helm-org-rifle]]) duplicates =counsel-org-goto= you already bind on =, s h=.
-
-   - [ ] Decide: keep ivy stack and drop =helm-org-rifle=, or migrate to =vertico+consult+orderless+marginalia=
-   - [ ] If keeping ivy, remove =helm-org-rifle= block and =, s s= binding, keep =counsel-org-goto=
-   - [ ] If migrating, replace =ivy/counsel/amx= with =vertico/consult/orderless/marginalia/consult-ripgrep=
-
-** TODO [#B] Projectile: defer and evaluate project.el
-
-   =projectile-mode t= at startup ([[*Projects: projectile][Projects: projectile]]) is eager. Evaluate native =project.el= vs =projectile=.
-
-   - [ ] Add =:defer t= / =:commands= and enable on demand, or lazy via =projectile-mode= hook
-   - [ ] Document decision: keep =projectile= for =fd= args / =counsel-projectile=, or drop in favor of =project.el= (Emacs 30)
-
-** TODO [#A] Secrets: consolidate on auth-source-1password
-
-   =my-1pass-get= ([[*Secrets: 1password][Secrets: 1password]]) shells out per call; mixes with =smtpmail-auth-credentials= =authinfo.gpg= ([[*Email: mu4e][Email: mu4e]]).
-
-   - [ ] Add =use-package auth-source-1password= and configure =auth-sources=
-   - [ ] Migrate =gptel=, =smtpmail=, =mu4e= to auth-source, remove raw =my-1pass-get= calls
-   - [ ] Related: [[*Fix mu4e gmail send password][Fix mu4e gmail send password]] and [[*Configure mu4e to use isync over offlineimap][Configure mu4e to use isync over offlineimap]]
-
-** TODO [#B] Consistency leftovers: z, elfeed, defer
-
-   Follow-ups to which-key work.
-
-   - [ ] Document =z= flyspell prefix ([[*Spellchecking: flyspell][Spellchecking: flyspell]]) as intentional vim chord or move to =, s=
-   - [ ] Fix =elfeed= =general-unbind "SPC"= ([[*RSS: elfeed][RSS: elfeed]]) which breaks which-key — use ignore or which-key filter
-   - [ ] Audit =use-package= blocks: add =:defer t= / =:commands= to =magit=, =elfeed=, =mastodon=, =deft=, =denote= where eager
-
-** TODO [#C] Literate split: modular tangle
-
-   1728 lines / 69 blocks in one file hurts locality (e.g. [[*Keybindings: general evil][Keybindings: general evil]] TODO).
-
-   - [ ] Draft layout: =core.el=, =org.el=, =mail.el=, =completion.el= via =#+include:= or multiple =:tangle= targets
-   - [ ] Keep single =M-x org-babel-tangle= entry point
-   - [ ] Evaluate =use-package noweb= / =org-transclusion= alternatives
