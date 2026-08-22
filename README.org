@@ -413,18 +413,13 @@ Greatly increase the disk space limits granted Emacs undo history:
       (kill-new pwd)
       (message "Copied to clipboard: %s" pwd)))
 
-  (global-set-key (kbd "C-c p") 'copy-pwd-to-clipboard)
+  (global-set-key (kbd "C-c p") 'my-copy-pwd-to-clipboard)
 
   (defcustom my-global-leader-key "SPC"
     "Global leader key, accessible from any mode.")
 
   (defcustom my-local-leader-key ","
     "Local leader key, specific to the current mode.")
-
-  (use-package key-chord
-    :config
-    (key-chord-mode 1)
-    (key-chord-define evil-insert-state-map "jk" 'evil-normal-state))
 
   (use-package general
     :config
@@ -439,7 +434,9 @@ Greatly increase the disk space limits granted Emacs undo history:
     (defmacro my-launchers (&rest args)
       "Add global app launchers defined by ARGS under `SPC-o`"
       `(general-nmap
-         :prefix (my-with-global-leader "o") ,@args))
+         :prefix (my-with-global-leader "o")
+         :which-key "launcher"
+         ,@args))
 
     ;; Fits ErgodoxEZ keyboard similar to C-[ on others
     (general-imap
@@ -455,9 +452,9 @@ Greatly increase the disk space limits granted Emacs undo history:
       "C-/" 'hippie-expand)
 
     ;; global top-level bindings
+    ;; NOTE: SPC SPC is bound via counsel-projectile below (preferred)
     (general-nmap
       :prefix my-global-leader-key
-      "SPC" 'switch-to-buffer
       ":" 'counsel-M-x
       "u" 'universal-argument)
 
@@ -469,6 +466,7 @@ Greatly increase the disk space limits granted Emacs undo history:
     ;; global frame keybindings
     (general-nmap
       :prefix (my-with-global-leader "F")
+      :which-key "frame"
       "n" 'make-frame-command
       "o" 'other-frame
       "d" 'delete-frame)
@@ -476,11 +474,13 @@ Greatly increase the disk space limits granted Emacs undo history:
     ;; global yankers
     (general-nmap
       :prefix (my-with-global-leader "y")
+      :which-key "yank"
       "p" 'my-copy-pwd-to-clipboard)
 
     ;; global buffer keybindings
     (general-nmap
       :prefix (my-with-global-leader "b")
+      :which-key "buffer"
       "b" 'switch-to-buffer
       "d" 'kill-current-buffer
       "D" 'kill-buffer-and-window
@@ -491,6 +491,7 @@ Greatly increase the disk space limits granted Emacs undo history:
     ;; global file keybindings
     (general-nmap
       :prefix (my-with-global-leader "f")
+      :which-key "file"
       "f" 'find-file
       "r" 'recentf-open
       "s" 'save-buffer
@@ -499,6 +500,7 @@ Greatly increase the disk space limits granted Emacs undo history:
     ;; global help keybindings
     (general-nmap
       :prefix (my-with-global-leader "h")
+      :which-key "help"
       "v" 'describe-variable
       "f" 'describe-function
       "k" 'describe-key
@@ -507,6 +509,7 @@ Greatly increase the disk space limits granted Emacs undo history:
     ;; global evals, useful for elisp everywhere
     (general-nmap
       :prefix (my-with-global-leader "e")
+      :which-key "eval"
       "b" 'eval-buffer
       "f" 'eval-defun
       "s" 'eval-last-sexp
@@ -554,10 +557,9 @@ to normal mode.
 
 #+begin_src emacs-lisp
   (use-package key-chord
-    :ensure t
     :config
     (key-chord-mode 1)
-    (key-chord-define-global "jk" 'evil-normal-state))
+    (key-chord-define evil-insert-state-map "jk" 'evil-normal-state))
 #+end_src
 
 ** Command pallet: ivy counsel
@@ -677,9 +679,10 @@ Use the global normal mode binding =SPC i s= to insert a snippet via
 #+begin_src emacs-lisp
   ;; setup yasnippet
   (use-package yasnippet
-    :init
+    :general
     (general-nmap
-      :prefix "SPC i"
+      :prefix (my-with-global-leader "i")
+      :which-key "insert"
       "s" #'yas-insert-snippet
       "e" #'yas-visit-snippet-file)
     :config
@@ -720,17 +723,20 @@ Cover projectile commands with ivy using =counsel-projectile=.
 
     :general
     (general-nmap
-      :prefix "SPC"
+      :prefix my-global-leader-key
+      :which-key "projectile"
       "SPC" 'counsel-projectile-find-file)
 
     (general-nmap
-      :prefix "SPC p"
+      :prefix (my-with-global-leader "p")
+      :which-key "project"
       "p" 'counsel-projectile-switch-project
       "f" 'counsel-projectile-find-file
       "s" 'counsel-projectile-rg)
 
     (general-nmap
       :prefix (my-with-global-leader "s")
+      :which-key "search"
       "p" 'counsel-projectile-rg))
 #+end_src
 
@@ -800,7 +806,8 @@ Define keybindings for org mode.
 
     ;; global keybindings
     (general-nmap
-      :prefix "SPC o"
+      :prefix (my-with-global-leader "o")
+      :which-key "open"
       "l" 'org-store-link)
 
     ;; org mode top-level bindings
@@ -1318,11 +1325,13 @@ out of hand.
         (setq popper-window-height 10))
 
     (general-nmap
-      :prefix "SPC"
+      :prefix my-global-leader-key
+      :which-key "popper"
       "~" 'popper-toggle)
 
     (general-nmap
-      :prefix "SPC c"
+      :prefix (my-with-global-leader "c")
+      :which-key "popper"
       "c" 'popper-toggle
       "n" 'popper-cycle
       "t" 'popper-toggle-type))
@@ -1338,6 +1347,7 @@ out of hand.
     :general
     (general-nmap
       :prefix (my-with-global-leader "j")
+      :which-key "jump"
       "b" #'ace-window)
     :custom
     ;; When jumping with ace-window use the home row
@@ -1358,6 +1368,7 @@ out of hand.
     :general
     (general-nmap
       :prefix (my-with-global-leader "j")
+      :which-key "jump"
       "j" #'avy-goto-char
       "l" #'avy-goto-line)
     (general-nmap
@@ -1404,6 +1415,7 @@ See source [[https://github.com/alphapapa/activities.el][here]].
     :general
     (general-nmap
       :prefix my-global-leader-key
+      :which-key "activities"
       "a n" 'activities-new
       "a d" 'activities-define
       "a a" 'activities-resume
@@ -1424,6 +1436,7 @@ Use =tab-bar= for tab management:
     :general
     (general-nmap
       :prefix (my-with-global-leader "t")
+      :which-key "tab"
       "n" 'tab-next
       "p" 'tab-previous
       "T" 'tab-switch))
@@ -1481,7 +1494,8 @@ WARNING: Depends on =1password-cli= being installed.
 
     :init
     (general-nmap
-      :prefix "SPC g"
+      :prefix (my-with-global-leader "g")
+      :which-key "git"
       "g" #'magit-status)
 
     :config
@@ -1497,7 +1511,8 @@ Use =smerge= to manipulate git conflicts in-buffer:
     :straight nil
     :general
     (general-nmap
-     :prefix "SPC g"
+     :prefix (my-with-global-leader "g")
+     :which-key "git"
      "n" 'smerge-next
      "p" 'smerge-prev
      "r" 'smerge-resolve
@@ -1546,6 +1561,7 @@ Use =eldoc-box= to place eldoc info in a floating frame.
     ;; Don't display eldoc info in the minibuffer, use manual invocation
     (general-nmap
       :prefix (my-with-global-leader "h")
+      :which-key "help"
       "e" 'eldoc-box-help-at-point)
     (general-define-key
       "C-h e" 'eldoc-box-help-at-point))
@@ -1945,6 +1961,7 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     (general-nmap
       :keymap org-mode-map
       :prefix (my-with-global-leader "l")
+      :which-key "llm"
       "L" 'gptel-send
       "l" 'gptel-menu
       "s" 'gptel-org-set-topic
@@ -1954,6 +1971,7 @@ See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]
     (general-vmap
       :keymap org-mode-map
       :prefix (my-with-global-leader "l")
+      :which-key "llm"
       "a" 'gptel-add)
 
     :custom
