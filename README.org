@@ -1,4 +1,4 @@
-#+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes
+#+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes :lexical t
 #+startup: show2levels
 
 * Hogmacs Literate Config
@@ -108,6 +108,15 @@ low. Increase to 100MB:
 
 #+begin_src emacs-lisp
   (setq gc-cons-threshold (* 1024 1024 100)) ; 100 MiB
+
+  ;; Restore to 8MiB after startup to avoid steady-state pauses
+  (add-hook 'emacs-startup-hook
+            (lambda ()
+              (setq gc-cons-threshold (* 8 1024 1024)))) ; 8 MiB
+
+  ;; Optional: use gcmh for adaptive tuning (uncomment if installed)
+  ;; (use-package gcmh
+  ;;   :config (gcmh-mode 1))
 #+end_src
 
 ** Package Management
@@ -206,8 +215,11 @@ Various editor tweaks. Up the error level, auto-close delimiters, and disable me
   ;; don't use tab characters
   (setq indent-tabs-mode nil)
 
-  ;; delete trailing whitespace on save
-  (add-hook 'write-file-hooks 'delete-trailing-whitespace)
+  ;; delete trailing whitespace only in programming buffers
+  ;; For other modes, use ws-butler if installed:
+  ;; (use-package ws-butler :hook (prog-mode . ws-butler-mode))
+  (add-hook 'prog-mode-hook
+            (lambda () (add-hook 'write-file-hooks 'delete-trailing-whitespace nil t)))
 
   ;; use single character y-or-n-p for confirmation
   (setopt use-short-answers t)
