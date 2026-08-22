@@ -191,15 +191,32 @@ low. Increase to 100MB:
   (setq straight-use-package-by-default t)
 #+end_src
 
-Load early core definitions (tangled to =lisp/core.el=):
+Define how the tangled =lisp/= modules are found, then load the early
+core definitions. The directory is resolved once, from whichever of
+=load-file-name= / =user-init-file= / =user-emacs-directory= is
+available, so a module is loaded exactly once whether Emacs starts from
+=~/.config/emacs/init.el=, from the repo checkout, or as a daemon.
 
 #+begin_src emacs-lisp
-  (let ((dir (file-name-directory (or load-file-name
-                                      (when (boundp 'buffer-file-name) buffer-file-name)
-                                      user-init-file
-                                      default-directory))))
-    (load (expand-file-name "lisp/core.el" dir) nil t)
-    (load (expand-file-name "lisp/core.el" user-emacs-directory) nil t))
+  (defvar my-lisp-directory
+    (file-name-as-directory
+     (expand-file-name
+      "lisp"
+      (or (and load-file-name (file-name-directory load-file-name))
+          (and user-init-file (file-name-directory user-init-file))
+          user-emacs-directory)))
+    "Directory holding the `lisp/' modules tangled from README.org.")
+
+  (defun my-load-module (name)
+    "Load the tangled module NAME from `my-lisp-directory'.
+  Warn rather than abort init if the module has not been tangled yet."
+    (let ((file (expand-file-name (concat name ".el") my-lisp-directory)))
+      (unless (load file 'noerror 'nomessage)
+        (display-warning 'hogmacs
+                         (format "missing tangled module: %s -- run org-babel-tangle" file)
+                         :error))))
+
+  (my-load-module "core")
 #+end_src
 
 ** Utility Packages
@@ -777,12 +794,7 @@ Vertico provides the minibuffer UI, =orderless= the completion style,
 Load the split completion module (tangled to =lisp/completion.el=):
 
 #+begin_src emacs-lisp
-  (let ((dir (file-name-directory (or load-file-name
-                                      (when (boundp 'buffer-file-name) buffer-file-name)
-                                      user-init-file
-                                      default-directory))))
-    (load (expand-file-name "lisp/completion.el" dir) nil t)
-    (load (expand-file-name "lisp/completion.el" user-emacs-directory) nil t))
+  (my-load-module "completion")
 #+end_src
 
 ** Folding: origami
@@ -2175,14 +2187,8 @@ config.
 Load split org/mail modules (tangled to =lisp/*.el=):
 
 #+begin_src emacs-lisp
-  (let ((dir (file-name-directory (or load-file-name
-                                      (when (boundp 'buffer-file-name) buffer-file-name)
-                                      user-init-file
-                                      default-directory))))
-    (load (expand-file-name "lisp/org.el" dir) nil t)
-    (load (expand-file-name "lisp/org.el" user-emacs-directory) nil t)
-    (load (expand-file-name "lisp/mail.el" dir) nil t)
-    (load (expand-file-name "lisp/mail.el" user-emacs-directory) nil t))
+  (my-load-module "org")
+  (my-load-module "mail")
 #+end_src
 
 ** Agent Shell: xenodium/agent-shell
