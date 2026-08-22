@@ -1651,18 +1651,22 @@ See source [[https://github.com/alphapapa/activities.el][here]].
     (setq edebug-inhibit-emacs-lisp-mode-bindings t)
 
     :general
+    ;; NOTE: SPC a is `embark-act', so it cannot also act as a prefix --
+    ;; binding SPC a n under it fails with "starts with non-prefix key
+    ;; SPC a" and silently drops every activities binding. SPC W is free
+    ;; (SPC w, lowercase, is the window prefix).
     (general-nmap
-      :prefix my-global-leader-key
-      :which-key "activities"
-      "a n" 'activities-new
-      "a d" 'activities-define
-      "a a" 'activities-resume
-      "a k" 'activities-kill
-      "a RET" 'activities-switch
-      "a b" 'activities-switch-buffer
-      "a g" 'activities-revert
-      "a l" 'activities-list
-      "a s" 'activities-suspend))
+      :prefix (my-with-global-leader "W")
+      :which-key "workspace"
+      "n" 'activities-new
+      "d" 'activities-define
+      "a" 'activities-resume
+      "k" 'activities-kill
+      "RET" 'activities-switch
+      "b" 'activities-switch-buffer
+      "g" 'activities-revert
+      "l" 'activities-list
+      "s" 'activities-suspend))
 #+end_src
 
 *** Tabs
