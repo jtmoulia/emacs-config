@@ -1710,15 +1710,19 @@ WARNING: Depends on =1password-cli= being installed.
 Migrate toward =auth-source-1password= (see tasks). Keep =my-1pass-get=
 as fallback until migration completes.
 
+This block cannot be deferred: registering an auth-source backend is
+exactly the work that has to happen before the first lookup, and with
+=:defer t= nothing ever triggered the load, so =auth-sources= kept its
+default value and 1Password was never consulted.
+
 #+begin_src emacs-lisp
   (use-package auth-source-1password
     :straight (:host github :repo "dlobraico/auth-source-1password")
-    :defer t
     :config
-    ;; Enable 1Password as an auth-source backend; falls back to
-    ;; authinfo.gpg. See Tasks: Secrets consolidation.
     (auth-source-1password-enable)
-    (add-to-list 'auth-sources '1password))
+    ;; NOTE: appended, so authinfo.gpg stays primary and 1Password is only
+    ;; consulted on a miss -- a locked `op' never blocks a normal lookup.
+    (add-to-list 'auth-sources '1password t))
 
   ;; Example migration (uncomment after testing):
   ;; (setq auth-sources '(1password "~/.authinfo.gpg"))
