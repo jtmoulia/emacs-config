@@ -2331,6 +2331,17 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
 This work is licensed for use under [[https://www.gnu.org/licenses/gpl-3.0.txt][GPLv3]].
 
 * Tasks
+** TODO [#B] Remove gptel and claude-code in favor of agent-shell
+
+   =gptel= ([[*LLMs: gptel][LLMs: gptel]], =SPC o g= / =SPC l=) and
+   =claude-code= ([[*Claude Code][Claude Code]], =C-c c=) duplicate
+   =agent-shell= ([[*Agent Shell: xenodium/agent-shell][Agent Shell]]).
+   Consolidate on the ACP-based =agent-shell= workflow.
+
+   - [ ] Verify =agent-shell= covers chat, org integration, and MCP needs
+   - [ ] Remove =use-package gptel=, =mcp.el= (=mcp=), and =claude-code= blocks
+   - [ ] Reclaim or leave unbound =SPC o g=, =SPC l=, =C-c c=
+
 ** STRT [#B] Consistently use my-with-*-leader
 
 ** TODO [#A] Fix mu4e gmail send password
