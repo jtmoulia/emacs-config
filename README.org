@@ -182,7 +182,12 @@ low. Increase to 100MB:
 Load early core definitions (tangled to =lisp/core.el=):
 
 #+begin_src emacs-lisp
-  (load (expand-file-name "lisp/core.el" user-emacs-directory) nil t)
+  (let ((dir (file-name-directory (or load-file-name
+                                      (when (boundp 'buffer-file-name) buffer-file-name)
+                                      user-init-file
+                                      default-directory))))
+    (load (expand-file-name "lisp/core.el" dir) nil t)
+    (load (expand-file-name "lisp/core.el" user-emacs-directory) nil t))
 #+end_src
 
 ** Utility Packages
@@ -741,7 +746,12 @@ Vertico provides the minibuffer UI, =orderless= the completion style,
 Load the split completion module (tangled to =lisp/completion.el=):
 
 #+begin_src emacs-lisp
-  (load (expand-file-name "lisp/completion.el" user-emacs-directory) nil t)
+  (let ((dir (file-name-directory (or load-file-name
+                                      (when (boundp 'buffer-file-name) buffer-file-name)
+                                      user-init-file
+                                      default-directory))))
+    (load (expand-file-name "lisp/completion.el" dir) nil t)
+    (load (expand-file-name "lisp/completion.el" user-emacs-directory) nil t))
 #+end_src
 
 ** Folding: origami
@@ -2121,159 +2131,17 @@ config.
     (mu4e-alert-enable-mode-line-display))
 #+end_src
 
-** LLMs: gptel
-
-=(gptel)= provides rich integration between Emacs.
-
-See usage [[https://github.com/karthink/gptel?tab=readme-ov-file#straight][here]].
+Load split org/mail modules (tangled to =lisp/*.el=):
 
 #+begin_src emacs-lisp
-  (use-package gptel
-    :init
-    (defun my-gptel ()
-      (interactive)
-      (gptel "*ChatGPT*" nil nil t))
-
-    (my-launchers "g" 'my-gptel)
-
-    :general
-    (general-nmap
-      :keymap org-mode-map
-      :prefix (my-with-global-leader "l")
-      :which-key "llm"
-      "L" 'gptel-send
-      "l" 'gptel-menu
-      "s" 'gptel-org-set-topic
-      "S" 'gptel-org
-      "a" 'gptel-add)
-
-    (general-vmap
-      :keymap org-mode-map
-      :prefix (my-with-global-leader "l")
-      :which-key "llm"
-      "a" 'gptel-add)
-
-    :custom
-    (gptel-default-mode 'org-mode)
-    (gptel-org-branching-context t)
-    (gptel-model "claude-3-7-sonnet-20250219")
-    (gptel-api-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
-    (gptel-include-tool-results t)
-
-    :config
-    ;; (gptel-make-ollama "Ollama"
-    ;;   :host "localhost:11434"
-    ;;   :stream t
-    ;;   :models '("llama3.1" "mistral-nemo"))
-
-    (gptel-make-anthropic "Claude"
-      :stream t
-      :key (memoize (lambda () (my-1pass-get "Anthropic API"))))
-
-    (gptel-make-openai "OpenRouter"	;Any name you want
-      :host "openrouter.ai"
-      :endpoint "/api/v1/chat/completions"
-      :stream t
-      :key (memoize (lambda () (my-1pass-get "OpenRouter API")))
-      :models '(mistralai/mixtral-8x7b-instruct
-  	      meta-llama/llama-4-maverick
-  	      google/gemini-2.5-pro-preview-03-25
-  	      deepseek/deepseek-chat-v3-0324
-  	      deepseek/deepseek-r1))
-
-    (add-hook 'gptel-post-stream-hook 'gptel-auto-scroll)
-    (add-hook 'gptel-post-response-functions 'gptel-end-of-response))
-#+end_src
-
-*** mcp.el
-
-Integrate gptel with MCP for tool use via [[https://github.com/lizqwerscott/mcp.el][mcp.el]].
-
-#+begin_src emacs-lisp
-  (use-package mcp
-    :straight (:host github :repo "lizqwerscott/mcp.el")
-    :defer t
-
-    :custom
-    (mcp-hub-servers
-     '(("fetch" .
-        (:command "uvx" :args ("mcp-server-fetch")))
-       ("arxiv" .
-        (:command
-         "uvx"
-         :args
-         ("arxiv-mcp-server")))
-       ("fhirmcp" .
-        (:command
-         "uv"
-         :args
-         ("run" "fhirmcp" "serve" "--stdio")))
-       ("filesystem" .
-        (:command
-         "npx"
-         :args
-         ("-y"
-  	"@modelcontextprotocol/server-filesystem"
-  	"/home/jtmoulia/Documents/"
-  	"/home/jtmoulia/src/")))
-       ("codemcp" . (:command
-  		 "uvx"
-  		 :args
-  		 ("--from"
-  		  "git+https://github.com/ezyang/codemcp@prod"
-  		  "codemcp")))))
-
-    :config
-    (defun gptel-mcp-register-tool ()
-      (interactive)
-      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-        (mapcar #'(lambda (tool)
-  		  (apply #'gptel-make-tool
-  			 tool))
-  	      tools)))
-
-    (defun gptel-mcp-use-tool ()
-      (interactive)
-      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-        (mapcar #'(lambda (tool)
-  		  (let ((path (list (plist-get tool :category)
-  				    (plist-get tool :name))))
-  		    (push (gptel-get-tool path)
-  			  gptel-tools)))
-  	      tools)))
-
-    (defun gptel-mcp-close-use-tool ()
-      (interactive)
-      (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-        (mapcar #'(lambda (tool)
-  		  (let ((path (list (plist-get tool :category)
-  				    (plist-get tool :name))))
-  		    (setq gptel-tools
-  			  (cl-remove-if #'(lambda (tool)
-  					    (equal path
-  						   (list (gptel-tool-category tool)
-  							 (gptel-tool-name tool))))
-  					gptel-tools))))
-  	      tools)))
-
-    (defun my-gptel-mcp-start ()
-      (interactive)
-      (mcp-hub-start-all-server)
-      (gptel-mcp-register-tool)
-      (setq gptel-tools '())
-      (gptel-mcp-use-tool)))
-#+end_src
-
-** Claude Code
-
-Integrate Claude Code with emacs via =stevemolitor/claude-code.el=
-
-#+begin_src emacs-lisp
-  (use-package claude-code
-    :ensure t
-    :straight (:host github :repo "stevemolitor/claude-code.el")
-    :config (claude-code-mode)
-    :bind-keymap ("C-c c" . claude-code-command-map))
+  (let ((dir (file-name-directory (or load-file-name
+                                      (when (boundp 'buffer-file-name) buffer-file-name)
+                                      user-init-file
+                                      default-directory))))
+    (load (expand-file-name "lisp/org.el" dir) nil t)
+    (load (expand-file-name "lisp/org.el" user-emacs-directory) nil t)
+    (load (expand-file-name "lisp/mail.el" dir) nil t)
+    (load (expand-file-name "lisp/mail.el" user-emacs-directory) nil t))
 #+end_src
 
 ** Agent Shell: xenodium/agent-shell
@@ -2285,16 +2153,6 @@ Dependencies above) and a =claude= login (run =claude= once outside
 Emacs to authenticate).
 
 #+begin_src emacs-lisp
-  ;; Ensure shell-maker >= 0.91.2 for agent-shell (see task below)
-  (use-package shell-maker
-    :straight (:host github :repo "xenodium/shell-maker" :branch "main")
-    :defer t
-    :config
-    ;; Guard against stale straight cache
-    (when (and (boundp 'shell-maker-version)
-               (version< shell-maker-version "0.91.2"))
-      (warn "shell-maker %s < 0.91.2 — run M-x straight-pull-package RET shell-maker" shell-maker-version)))
-
   (use-package agent-shell
     :straight (:host github :repo "xenodium/agent-shell")
     :after (shell-maker)
@@ -2316,47 +2174,6 @@ Emacs to authenticate).
   	    (lambda ()
   	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
   		(evil-emacs-state)))))
-#+end_src
-
-** ChatGPT: chatgpt-shell
-
-=(chatgpt-shell)= provides a shell like interface to ChatGPT.
-
-#+begin_src emacs-lisp
-  (use-package chatgpt-shell
-    :commands (chatgpt-shell)
-    :init
-    (my-launchers "c" 'chatgpt-shell)
-    :config
-    ;; set up chatgpt-shell to work with with org babel code blocks
-    ;; HACK: for some reason straight build doesn't include ob-chatgpt-shell. So,
-    ;; instead we add the repo dir to the load-path :shrug:
-    (add-to-list 'load-path "~/.config/emacs/straight/repos/chatgpt-shell")
-    (require 'ob-chatgpt-shell)
-    (ob-chatgpt-shell-setup)
-
-    ;; The "Prorg" prompt just uses the "Programming" prompt with org-mode formatting
-    (add-to-list 'chatgpt-shell-system-prompts
-  	       `("Prorg" . ,(string-replace
-  			     "markdown" "org-mode markup"
-  			     (a-get chatgpt-shell-system-prompts "Programming"))))
-
-    ;; Use the programming prompt in the shell as it plays well with the formatting
-    (setq chatgpt-shell-system-prompt
-  	(cl-position "Programming" chatgpt-shell-system-prompts :key #'car :test #'equal))
-
-    ;; get the API key from 1pass
-    (setq chatgpt-shell-openai-key (memoize (lambda () (my-1pass-get "chatgpt-shell"))))
-
-    (general-nmap
-      :keymaps 'chatgpt-shell-mode-map
-      :prefix my-local-leader-key
-      :which-key "chatgpt"
-      "c" 'chatgpt-shell-clear-buffer)
-
-    (general-imap
-      :keymaps 'chatgpt-shell-mode-map
-      "C-c" 'chatgpt-shell-clear-buffer))
 #+end_src
 
 ** RSS: elfeed
