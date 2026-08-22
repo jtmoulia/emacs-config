@@ -70,6 +70,17 @@ Install is via =~/.dotfiles= (symlinks =init.el= and =lisp/= to =~/.config/emacs
   emacsclient --eval '(load-file user-init-file)' # or systemctl --user restart emacs
 #+end_src
 
+Each tangled file opens with a =lexical-binding= cookie. The
+=:lexical t= header argument on =#+PROPERTY= only governs
+=org-babel-execute=, not =org-babel-tangle=, so without an explicit
+first line every tangled file would load under dynamic binding. This
+block must stay the first =./init.el= block in the document, since
+tangling concatenates blocks per target in document order.
+
+#+begin_src emacs-lisp
+  ;;; init.el --- Hogmacs config, tangled from README.org -*- lexical-binding: t; -*-
+#+end_src
+
 *** Literate Structure: modular tangle (scaffold)
 
 Current file is 1728 lines / 69 tangled blocks — intentionally kept as one
@@ -121,7 +132,7 @@ which variables and functions belong specifically to my config.
 Define variables specific to this configuration.
 
 #+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
-  ;; lisp/core.el — early definitions (split from README.org)
+  ;;; core.el --- early definitions, tangled from README.org -*- lexical-binding: t; -*-
   ;; NOTE: `org/` is expected to exist under this dir.
   (defvar my-sync-dir (expand-file-name "~/Sync")
     "The path to my synchronized directories.")
@@ -710,8 +721,8 @@ Vertico provides the minibuffer UI, =orderless= the completion style,
 (previously =helm-org-rifle=, now removed).
 
 #+begin_src emacs-lisp :tangle ./lisp/completion.el :mkdirp yes
-  ;; lisp/completion.el — vertico/consult stack (split from README.org)
-  ;; Loaded by init.el via (load "lisp/completion.el")
+  ;;; completion.el --- vertico/consult stack, tangled from README.org -*- lexical-binding: t; -*-
+  ;; Loaded by init.el via (my-load-module "completion")
   (use-package vertico
     :custom
     (vertico-count 20)
@@ -995,7 +1006,7 @@ Features used:
 Define keybindings for org mode.
 
 #+begin_src emacs-lisp :tangle ./lisp/org.el :mkdirp yes
-  ;; lisp/org.el — org keybindings (split from README.org)
+  ;;; org.el --- org keybindings and config, tangled from README.org -*- lexical-binding: t; -*-
   (defun my-setup-org-keybindings ()
     (evil-set-initial-state 'org-agenda-mode 'normal)
 
@@ -1939,7 +1950,7 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 Email is handled by the =mu= backend and =mu4e= frontend.
 
 #+begin_src emacs-lisp :tangle ./lisp/mail.el :mkdirp yes
-  ;; lisp/mail.el — mu4e (split from README.org)
+  ;;; mail.el --- mu4e, tangled from README.org -*- lexical-binding: t; -*-
   (use-package mu4e
     :straight (:local-repo "/usr/share/emacs/site-lisp/mu4e"
              :type built-in)
