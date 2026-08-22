@@ -53,7 +53,28 @@ Extended glyphs must be pulled manually by calling
 *** Config Setup
 
 This config can be tangled to =init.el= using the command
-=(org-babel-tangle)=.
+=(org-babel-tangle)=. The default header =#+PROPERTY: header-args:emacs-lisp :tangle ./init.el=
+writes all blocks to =init.el=; for modular splits, override per-block
+with =:tangle ./lisp/core.el= etc. and add =#+include: "lisp/core.org"= lines
+(see [[*Literate Structure: modular tangle][Literate Structure]]).
+
+*** Literate Structure: modular tangle (scaffold)
+
+Current file is 1728 lines / 69 tangled blocks — intentionally kept as one
+file for now to keep =org-babel-tangle= single-command. When to split:
+
+- =lisp/core.el=  — gc, straight, which-key, general/evil, editor
+- =lisp/completion.el= — ivy/counsel/corfu/yasnippet
+- =lisp/org.el=  — org, capture, agenda, deft/denote
+- =lisp/mail.el=  — mu4e, mu4e-alert
+
+Scaffold (no effect yet — blocks are =:tangle no=):
+
+#+begin_src emacs-lisp :tangle no
+  ;; Example modular entry: (load (expand-file-name "lisp/core.el" user-emacs-directory))
+  ;; To activate split, change a block header to :tangle ./lisp/core.el and add
+  ;; load file to init.el. Keep README.org as single tangle entry point.
+#+end_src
 
 ** Conventions
 
