@@ -29,12 +29,20 @@ This configuration orchestrates some external packages:
 - Email
   - mu
   - isync
+- AI Agents
+  - claude-agent-acp: ACP bridge for Claude Agent, used by =agent-shell=
 
 On Arch linux they can be installed using =pikaur= (note some packages
 are in the AUR):
 
 #+begin_src sh
   pikaur -Syu ripgrep ttf-fira-code 1password-cli mu python-pyright jupyter-console
+#+end_src
+
+=claude-agent-acp= is installed via npm:
+
+#+begin_src sh
+  npm install -g @agentclientprotocol/claude-agent-acp
 #+end_src
 
 *** Initial Commands
@@ -2051,6 +2059,36 @@ Integrate Claude Code with emacs via =stevemolitor/claude-code.el=
     :straight (:host github :repo "stevemolitor/claude-code.el")
     :config (claude-code-mode)
     :bind-keymap ("C-c c" . claude-code-command-map))
+#+end_src
+
+** Agent Shell: xenodium/agent-shell
+
+=(agent-shell)= provides a native Emacs shell for interacting with LLM
+agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]), including Claude Agent
+(formerly Claude Code). Requires =claude-agent-acp= on =PATH= (see
+Dependencies above) and a =claude= login (run =claude= once outside
+Emacs to authenticate).
+
+#+begin_src emacs-lisp
+  (use-package agent-shell
+    :commands (agent-shell agent-shell-anthropic-start-claude-code)
+    :init
+    (my-launchers "s" 'agent-shell-anthropic-start-claude-code)
+
+    :custom
+    (agent-shell-anthropic-authentication
+     (agent-shell-anthropic-make-authentication :login t))
+
+    :config
+    ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
+    (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
+    (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
+
+    ;; Configure *agent-shell-diff* buffers to start in Emacs state
+    (add-hook 'diff-mode-hook
+  	    (lambda ()
+  	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
+  		(evil-emacs-state)))))
 #+end_src
 
 ** ChatGPT: chatgpt-shell
