@@ -742,6 +742,18 @@ Vertico provides the minibuffer UI, =orderless= the completion style,
             (with-current-buffer buffer
                 (evil-normal-state)))))))
 
+  ;; NOTE: these must be named `interactive' commands — general binds them
+  ;; as commands, and a bare lambda fails `commandp' at keypress time.
+  (defun my-eshell-consult-history ()
+    "Browse eshell history with `consult-history'."
+    (interactive)
+    (my-run-in-evil-insert-mode #'consult-history))
+
+  (defun my-eshell-clear ()
+    "Clear the eshell buffer."
+    (interactive)
+    (my-run-in-evil-insert-mode #'eshell/clear))
+
   (use-package consult
     :after (vertico)
     :custom
@@ -753,8 +765,8 @@ Vertico provides the minibuffer UI, =orderless= the completion style,
        :keymaps 'eshell-mode-map
        :prefix my-local-leader-key
        :which-key "eshell"
-       "r" (lambda () (my-run-in-evil-insert-mode 'consult-history))
-       "c" (lambda () (my-run-in-evil-insert-mode 'esh/clear))))
+       "r" #'my-eshell-consult-history
+       "c" #'my-eshell-clear))
 
   ;; Legacy ivy retained as :tangle no fallback (remove after verification)
   ;; (use-package ivy ...)
