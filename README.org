@@ -2193,7 +2193,19 @@ Dependencies above) and a =claude= login (run =claude= once outside
 Emacs to authenticate).
 
 #+begin_src emacs-lisp
+  ;; Ensure shell-maker >= 0.91.2 for agent-shell (see task below)
+  (use-package shell-maker
+    :straight (:host github :repo "xenodium/shell-maker" :branch "main")
+    :defer t
+    :config
+    ;; Guard against stale straight cache
+    (when (and (boundp 'shell-maker-version)
+               (version< shell-maker-version "0.91.2"))
+      (warn "shell-maker %s < 0.91.2 — run M-x straight-pull-package RET shell-maker" shell-maker-version)))
+
   (use-package agent-shell
+    :straight (:host github :repo "xenodium/agent-shell")
+    :after (shell-maker)
     :commands (agent-shell agent-shell-anthropic-start-claude-code)
     :init
     (my-launchers "s" 'agent-shell-anthropic-start-claude-code)
