@@ -601,20 +601,14 @@ Use origami for folding across modes, e.g. python-mode.
 
 ** Spellchecking: flyspell
 
-Flyspell / aspell are used for spellchecking.
-
-NOTE: Flyspell expects the user's personal dictionary to exist under
-=~/.config/aspell/aspell.en.pws=. It can by symlinked in by running:
-
-#+begin_src sh
-  ln -s /path/to/aspell.en.pws ~/.config/aspell/aspell.en.pws
-#+end_src
+Flyspell / aspell are used for spellchecking. The personal dictionary,
+=aspell.en.pws=, is tracked alongside this config.
 
 #+begin_src emacs-lisp
   (use-package flyspell
     :straight nil
     :custom
-    (ispell-personal-dictionary "~/.config/aspell/aspell.en.pws")
+    (ispell-personal-dictionary "~/src/hogmacs/aspell.en.pws")
     (ispell-extra-args '("-W" "3" "--run-together" "--sug-mode=ultra"))
 
     :general
