@@ -9,7 +9,7 @@ Here's a =use-package= based literate Emacs config.
 *** Using this Literate Config
 
 Search headers to snappily navigate this several thousand line file:
-=(counsel-outline)= bound to =, h s=.
+=(consult-org-heading)= bound to =, h s= / =, s h=.
 
 *Saving this literate config doesn't update the =init.el= config.* See
 [[*Config Setup][Config Setup]] below.
@@ -477,7 +477,7 @@ Greatly increase the disk space limits granted Emacs undo history:
 
     ;; goto top-level bindings
     (general-nmap
-      "g i" 'counsel-imenu)
+      "g i" 'consult-imenu)
 
     ;; Top-level completion
     (general-imap
@@ -485,10 +485,10 @@ Greatly increase the disk space limits granted Emacs undo history:
       "C-/" 'hippie-expand)
 
     ;; global top-level bindings
-    ;; NOTE: SPC SPC is bound via counsel-projectile below (preferred)
+    ;; NOTE: SPC SPC is bound via projectile below (preferred)
     (general-nmap
       :prefix my-global-leader-key
-      ":" 'counsel-M-x
+      ":" 'execute-extended-command
       "u" 'universal-argument)
 
     ;; global app launchers
@@ -595,26 +595,51 @@ to normal mode.
     (key-chord-define evil-insert-state-map "jk" 'evil-normal-state))
 #+end_src
 
-** Command pallet: ivy counsel
+** Command pallet: vertico + consult (migrated from ivy/counsel)
 
-The command pallete selector is =ivy= with =counsel= shims.
+Vertico provides the minibuffer UI, =orderless= the completion style,
+=marginalia= annotations, =consult= the search/consult commands, and
+=embark= for actions. This replaces =ivy/counsel/counsel-projectile/amx=
+(previously =helm-org-rifle=, now removed).
 
-=amx= provides a better extended command via most-used (MRU) commands.
-
-#+begin_src emacs-lisp
-  (use-package ivy
+#+begin_src emacs-lisp :tangle ./lisp/completion.el :mkdirp yes
+  ;; lisp/completion.el — vertico/consult stack (split from README.org)
+  ;; Loaded by init.el via (load "lisp/completion.el")
+  (use-package vertico
     :custom
-    (ivy-use-virtual-buffers t)
-    (enable-recursive-minibuffer t)
-    (ivy-count-format "(%d/%d) ")
-    (ivy-wrap t)
+    (vertico-count 20)
+    (vertico-resize t)
+    (vertico-cycle t)
     :general
     (general-imap
-      :keymaps 'ivy-mode-map
-      "C-j" 'ivy-next-line
-      "C-k" 'ivy-previous-line)
-    :config
-    (ivy-mode))
+      :keymaps 'vertico-map
+      "C-j" 'vertico-next
+      "C-k" 'vertico-previous)
+    :init
+    (vertico-mode))
+
+  (use-package orderless
+    :custom
+    (completion-styles '(orderless basic))
+    (completion-category-overrides '((file (styles basic partial-completion))))
+    (completion-category-defaults nil))
+
+  (use-package marginalia
+    :init (marginalia-mode))
+
+  (use-package embark
+    :defer t
+    :init
+    (setq prefix-help-command #'embark-prefix-help-command)
+    :general
+    (general-nmap
+      :prefix my-global-leader-key
+      "a" 'embark-act
+      "A" 'embark-dwim))
+
+  (use-package embark-consult
+    :after (embark consult)
+    :hook (embark-collect-mode . consult-preview-at-point-mode))
 
   (defun my-run-in-evil-insert-mode (func &rest args)
     "Run FUNC in Evil insert mode, with ARGS.
@@ -631,24 +656,30 @@ The command pallete selector is =ivy= with =counsel= shims.
             (with-current-buffer buffer
                 (evil-normal-state)))))))
 
-  (use-package counsel
-    :after (ivy)
+  (use-package consult
+    :after (vertico)
+    :custom
+    (consult-narrow-key "<")
+    (consult-preview-key "M-.")
     :config
-    (counsel-mode)
-    ;; eshell counsel bindings (move to emacs specific config)
+    ;; eshell history via consult-history (replaces counsel-esh-history)
     (general-nmap
        :keymaps 'eshell-mode-map
        :prefix my-local-leader-key
        :which-key "eshell"
-       "r" (lambda () (my-run-in-evil-insert-mode 'counsel-esh-history))
-       ;; TODO: Need to switch to insert to clear
+       "r" (lambda () (my-run-in-evil-insert-mode 'consult-history))
        "c" (lambda () (my-run-in-evil-insert-mode 'esh/clear))))
 
-  ;; AMX provides MRU command selection
-  ;; https://github.com/clemera/amx
-  (use-package amx
-    :config
-    (amx-mode))
+  ;; Legacy ivy retained as :tangle no fallback (remove after verification)
+  ;; (use-package ivy ...)
+  ;; (use-package counsel ...)
+  ;; (use-package amx ...)
+#+end_src
+
+Load the split completion module (tangled to =lisp/completion.el=):
+
+#+begin_src emacs-lisp
+  (load (expand-file-name "lisp/completion.el" user-emacs-directory) nil t)
 #+end_src
 
 ** Folding: origami
@@ -737,13 +768,13 @@ Use the global normal mode binding =SPC i s= to insert a snippet via
 
 =projectile= handles project management.
 
-Cover projectile commands with ivy using =counsel-projectile=.
+Cover projectile commands with =consult= + =projectile= (migrated from =counsel-projectile=).
 
 #+begin_src emacs-lisp
   (use-package projectile
     :after (general)
     :defer t
-    :commands (projectile-mode projectile-project-p)
+    :commands (projectile-mode projectile-project-p projectile-find-file projectile-switch-project)
     :custom
     (projectile-project-search-path (list (expand-file-name "~/src")))
     ;; See issue https://github.com/bbatsov/projectile/issues/1788
@@ -751,35 +782,32 @@ Cover projectile commands with ivy using =counsel-projectile=.
     :config
     (projectile-mode +1)
     ;; NOTE: native project.el is available as alternative; projectile
-    ;; kept for fd args + counsel-projectile integration
+    ;; kept for fd args; completion now via vertico/consult
     )
 #+end_src
 
-=counsel-projectile= package config:
+Consult + projectile integration (replaces =counsel-projectile=):
 
-#+begin_src emacs-lisp
-  (use-package counsel-projectile
-    :after projectile
-    :config
-    (counsel-projectile-mode 1)
-
+#+begin_src emacs-lisp :tangle ./lisp/completion.el :mkdirp yes
+  (use-package consult
+    :after (projectile)
     :general
     (general-nmap
       :prefix my-global-leader-key
       :which-key "projectile"
-      "SPC" 'counsel-projectile-find-file)
+      "SPC" 'projectile-find-file)
 
     (general-nmap
       :prefix (my-with-global-leader "p")
       :which-key "project"
-      "p" 'counsel-projectile-switch-project
-      "f" 'counsel-projectile-find-file
-      "s" 'counsel-projectile-rg)
+      "p" 'projectile-switch-project
+      "f" 'projectile-find-file
+      "s" 'consult-ripgrep)
 
     (general-nmap
       :prefix (my-with-global-leader "s")
       :which-key "search"
-      "p" 'counsel-projectile-rg))
+      "p" 'consult-ripgrep))
 #+end_src
 
 ** Text Search: ripgrep
@@ -970,7 +998,7 @@ Define keybindings for org mode.
       :keymaps 'org-mode-map
       :prefix (my-with-local-leader "h")
       :which-key "heading"
-      "s" 'counsel-org-goto
+      "s" 'consult-org-heading
       "<" 'org-promote-subtree
       ">" 'org-demote-subtree)
 
@@ -995,7 +1023,7 @@ Define keybindings for org mode.
       :keymaps 'org-mode-map
       :prefix (my-with-local-leader "s")
       :which-key "search"
-      "h" 'counsel-org-goto)
+      "h" 'consult-org-heading)
 
     ;; org fragment previews
     (general-nmap
