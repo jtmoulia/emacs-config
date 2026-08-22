@@ -108,7 +108,8 @@ which variables and functions belong specifically to my config.
 
 Define variables specific to this configuration.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
+  ;; lisp/core.el — early definitions (split from README.org)
   ;; NOTE: `org/` is expected to exist under this dir.
   (defvar my-sync-dir (expand-file-name "~/Sync")
     "The path to my synchronized directories.")
@@ -116,7 +117,7 @@ Define variables specific to this configuration.
 
 Ensure we have commonly used =HOME= paths.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   (dolist (path '("~/.local/bin"
                   "~/bin"))
     (add-to-list 'load-path (expand-file-name path)))
@@ -127,7 +128,7 @@ Ensure we have commonly used =HOME= paths.
 The default =gc-cons-threshold= of 800000 is like 8MB; super
 low. Increase to 100MB:
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   (setq gc-cons-threshold (* 1024 1024 100)) ; 100 MiB
 
   ;; Restore to 8MiB after startup to avoid steady-state pauses
@@ -148,7 +149,7 @@ low. Increase to 100MB:
 
 =straight= has to be bootstrapped on the initial run.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   ;; bootstrap the pkg manager
   (defvar bootstrap-version)
   (let ((bootstrap-file
@@ -171,11 +172,17 @@ low. Increase to 100MB:
 
 =use-package= is managed by and integrated with =straight=:
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   ;; Fetch use-package from straight
   (straight-use-package 'use-package)
   ;; Configure use-package to install pkgs using straight
   (setq straight-use-package-by-default t)
+#+end_src
+
+Load early core definitions (tangled to =lisp/core.el=):
+
+#+begin_src emacs-lisp
+  (load (expand-file-name "lisp/core.el" user-emacs-directory) nil t)
 #+end_src
 
 ** Utility Packages
@@ -183,7 +190,7 @@ low. Increase to 100MB:
 As Emacs improves these packages are less necessary, but they still
 provide a modern & consistent elisp interface.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   (use-package a)
   ;; file manipulation
   (use-package f)
@@ -925,7 +932,8 @@ Features used:
 
 Define keybindings for org mode.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/org.el :mkdirp yes
+  ;; lisp/org.el — org keybindings (split from README.org)
   (defun my-setup-org-keybindings ()
     (evil-set-initial-state 'org-agenda-mode 'normal)
 
@@ -1135,7 +1143,7 @@ Define keybindings for org mode.
 
 *** Org config
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/org.el :mkdirp yes
   (use-package org
     :straight nil
     :hook ((org-mode . org-indent-mode)
@@ -1859,7 +1867,8 @@ Using =jrblevin/markdown-mode= to handle markdown documents.
 
 Email is handled by the =mu= backend and =mu4e= frontend.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/mail.el :mkdirp yes
+  ;; lisp/mail.el — mu4e (split from README.org)
   (use-package mu4e
     :straight (:local-repo "/usr/share/emacs/site-lisp/mu4e"
              :type built-in)
@@ -2100,7 +2109,7 @@ support.
 NOTE: This depends on the =my-mu4e//= functions defined in the mu4e
 config.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ./lisp/mail.el :mkdirp yes
   (use-package mu4e-alert
     :custom
     (mu4e-alert-interesting-mail-query (my-mu4e//bm-and (my-mu4e//inboxes) "flag:unread"))
