@@ -529,6 +529,24 @@ Greatly increase the disk space limits granted Emacs undo history:
       "M-n" 'Info-history-forward))
 #+end_src
 
+*** Which-key: discoverability
+
+=which-key= shows available keybindings after a short delay, making
+the =SPC= and =,= leader hierarchies discoverable.  It integrates
+with =general= via =:which-key= descriptors on each prefix.
+
+#+begin_src emacs-lisp
+  (use-package which-key
+    :custom
+    (which-key-idle-delay 0.4)
+    (which-key-idle-secondary-delay 0.1)
+    (which-key-sort-order 'which-key-key-order-alpha)
+    (which-key-max-display-columns 3)
+    (which-key-allow-evil-operators t)
+    :config
+    (which-key-mode 1))
+#+end_src
+
 *** Keychords
 
 Use the =key-chord= package for quick bindings like =j k= as an evil exit
