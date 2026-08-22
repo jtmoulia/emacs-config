@@ -282,7 +282,7 @@ Various editor tweaks. Up the error level, auto-close delimiters, and disable me
   ;; For other modes, use ws-butler if installed:
   ;; (use-package ws-butler :hook (prog-mode . ws-butler-mode))
   (add-hook 'prog-mode-hook
-            (lambda () (add-hook 'write-file-hooks 'delete-trailing-whitespace nil t)))
+            (lambda () (add-hook 'write-file-functions 'delete-trailing-whitespace nil t)))
 
   ;; use single character y-or-n-p for confirmation
   (setopt use-short-answers t)
@@ -328,7 +328,9 @@ Launch nyxt via sly. Configuration adapted from [[https://ag91.github.io/blog/20
   (defun my-start-and-connect-to-nyxt (&optional no-maximize)
     "Start Nyxt with swank capabilities."
     (interactive)
-    (start-process "nyxt" nil "nyxt" "-e '(nyxt-user::start-slynk)'")
+    ;; NOTE: no shell here, so the sexp must be its own argv entry --
+    ;; quoting it inline passes the quote characters through literally.
+    (start-process "nyxt" nil "nyxt" "-e" "(nyxt-user::start-slynk)")
     (sleep-for my/sly-nyxt-start-wait)
     (sly-connect "localhost" "4006")
     ; (unless no-maximize (my/slime-repl-send-string "(toggle-fullscreen)"))
@@ -497,10 +499,12 @@ Greatly increase the disk space limits granted Emacs undo history:
   (global-set-key (kbd "C-c p") 'my-copy-pwd-to-clipboard)
 
   (defcustom my-global-leader-key "SPC"
-    "Global leader key, accessible from any mode.")
+    "Global leader key, accessible from any mode."
+    :type 'string)
 
   (defcustom my-local-leader-key ","
-    "Local leader key, specific to the current mode.")
+    "Local leader key, specific to the current mode."
+    :type 'string)
 
   (use-package general
     :config
@@ -2023,15 +2027,15 @@ Email is handled by the =mu= backend and =mu4e= frontend.
      mu4e-compose-dont-reply-to-self t
      mu4e-compose-complete-only-personal t
      mu4e-hide-index-messages t
-     mu4e-html2text-command 'mu4e-shr2text
      ;; User info
      message-auto-save-directory (concat (file-name-as-directory mu4e-root-maildir)
                                          "drafts")
      send-mail-function 'smtpmail-send-it
      message-send-mail-function 'smtpmail-send-it
      smtpmail-stream-type 'ssl
-     ;; TODO: fix password to ideally use 1pass
-     smtpmail-auth-credentials (expand-file-name "~/.authinfo.gpg")
+     ;; NOTE: credentials come from `auth-sources' (authinfo.gpg, then
+     ;; 1Password); smtpmail has had no `smtpmail-auth-credentials' since
+     ;; Emacs 24.1, and mu4e dropped `mu4e-html2text-command' in 1.7.
      ;; smtpmail-queue-mail t
      smtpmail-queue-dir  (expand-file-name "~/.mail/queue/cur"))
 
