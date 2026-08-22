@@ -1028,7 +1028,7 @@ Define keybindings for org mode.
 
     (setq my//org-capture-my-todo-file "agenda/mine.org")
     (setq my//org-capture-regard-todo-file "agenda/ht.org")
-    (setq my//org-capture-bookmark-file (f-join org-directory "bookmarks.org"))
+    (setq my//org-capture-bookmark-file (f-join org-directory "agenda/bookmarks.org"))
     (setq my//org-log-file "~/src/hoglog/content-org/journal.org")
 
     (setq
