@@ -1278,19 +1278,21 @@ TODO: is this redundant with denote?
       (require 'ox-hugo)))
 #+end_src
 
-*** Org search: helm-org-rifle
+*** Org search: helm-org-rifle (removed)
 
-=helm-org-rifle= provides a helm-centric approach to rifling through
-an org file. The eponymous entrypoint is bound in org mode to =, s s=.
+=helm-org-rifle= was removed to avoid duplicating =counsel-org-goto=
+(=, s h=) and the =ivy/counsel= stack. If needed, restore the block
+below or migrate to =consult-ripgrep=.
 
-#+begin_src emacs-lisp
-  (use-package helm-org-rifle
-    :config
-    (general-nmap
-      :keymaps 'org-mode-map
-      :prefix (my-with-local-leader "s")
-      :which-key "search"
-      "s" 'helm-org-rifle))
+#+begin_src emacs-lisp :tangle no
+  ;; (use-package helm-org-rifle
+  ;;   :config
+  ;;   (general-nmap
+  ;;     :keymaps 'org-mode-map
+  ;;     :prefix (my-with-local-leader "s")
+  ;;     :which-key "search"
+  ;;     "s" 'helm-org-rifle))
+  ;; counsel-org-goto already provides =, s h= for org search
 #+end_src
 
 *** Org Pomodoro
