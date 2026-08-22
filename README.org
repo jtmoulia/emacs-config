@@ -491,6 +491,15 @@ Greatly increase the disk space limits granted Emacs undo history:
       ":" 'execute-extended-command
       "u" 'universal-argument)
 
+    ;; Doom-style top-level conveniences: SPC , . / TAB
+    (general-nmap
+      :prefix my-global-leader-key
+      :which-key "doom-top"
+      "," 'consult-buffer
+      "." 'consult-find
+      "/" 'consult-ripgrep
+      "TAB" 'other-buffer)
+
     ;; global app launchers
     (my-launchers
      "e" 'eshell
@@ -547,6 +556,52 @@ Greatly increase the disk space limits granted Emacs undo history:
       "f" 'eval-defun
       "s" 'eval-last-sexp
       "r" 'eval-region)
+
+    ;; Doom-style: SPC w window (complements ace-window SPC j b / C-w)
+    (general-nmap
+      :prefix (my-with-global-leader "w")
+      :which-key "window"
+      "h" 'evil-window-left
+      "j" 'evil-window-down
+      "k" 'evil-window-up
+      "l" 'evil-window-right
+      "v" 'evil-window-vsplit
+      "s" 'evil-window-split
+      "d" 'evil-window-delete
+      "q" 'evil-quit
+      "w" 'ace-window)
+
+    ;; Doom-style: SPC q quit, SPC n notes alias
+    (general-nmap
+      :prefix (my-with-global-leader "q")
+      :which-key "quit"
+      "q" 'save-buffers-kill-terminal
+      "r" 'restart-emacs)
+
+    (general-nmap
+      :prefix (my-with-global-leader "n")
+      :which-key "notes"
+      "n" 'deft
+      "N" 'denote-open-or-create
+      "d" 'deft
+      "f" 'consult-find)
+
+    ;; Doom-style: SPC c code (eglot) — SPC c stays popper, code under SPC C
+    (general-nmap
+      :prefix (my-with-global-leader "C")
+      :which-key "code"
+      "a" 'eglot-code-actions
+      "r" 'eglot-rename
+      "f" 'eglot-format
+      "d" 'eldoc-box-help-at-point)
+
+    ;; Doom-style: SPC s s buffer search (consult-line) under search
+    (general-nmap
+      :prefix (my-with-global-leader "s")
+      :which-key "search"
+      "s" 'consult-line
+      "b" 'consult-line
+      "/" 'consult-ripgrep)
 
     ;; visual regions
     (general-vmap
