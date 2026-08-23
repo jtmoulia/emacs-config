@@ -406,20 +406,21 @@ NOTE: Fira Code must be installed before using.
   (setq my-font "Fira Code")
   (setq my-variable-width-font "Noto Sans")
 
-  (set-frame-font my-font nil t)
-  ;; (set-fontset-font t nil (font-spec :name "DejaVu Sans Mono") nil 'append)
+  ;; Handle font sizing across graphical client frames (excluding child posframes)
+  (defun my-set-frame-font (&optional frame)
+    "Configure font for FRAME (or current frame if nil), skipping non-graphical and child frames."
+    (let ((f (or frame (selected-frame))))
+      (when (and (display-graphic-p f)
+                 (not (frame-parameter f 'parent-frame)))
+        (set-face-attribute 'fixed-pitch f :family my-font :height (* my-font-size 10))
+        (set-face-attribute 'default f :family my-font :height (* my-font-size 10))
+        (set-face-attribute 'variable-pitch f :family my-variable-width-font :height (* my-font-size 10)))))
 
-  ;; Handle font being tiny in emacs client frames
-  (defun my-set-frame-font ()
-    (set-face-attribute 'fixed-pitch nil :font my-font :height (* my-font-size 10))
-    (set-face-attribute 'default nil :font my-font :height (* my-font-size 10))
-    (set-face-attribute 'variable-pitch nil :family my-variable-width-font :height (* my-font-size 10)))
+  (add-to-list 'default-frame-alist `(font . ,(format "%s-%d" my-font my-font-size)))
 
-  (if (daemonp)
-      (add-hook 'after-make-frame-functions
-                (lambda (frame)
-                  (with-selected-frame frame (my-set-frame-font))))
-    (my-set-frame-font))
+  (mapc #'my-set-frame-font (frame-list))
+  (when (daemonp)
+    (add-hook 'after-make-frame-functions #'my-set-frame-font))
 #+end_src
 
 Unicode font size configuration etc via =unicode-fonts=
@@ -495,7 +496,8 @@ Greatly increase the disk space limits granted Emacs undo history:
        (repl-newline :state normal)))
     :straight (evil-collection :type git
   			     :host github
-  			     :repo "emacs-evil/evil-collection")
+  			     :repo "jtmoulia/evil-collection"
+  			     :branch "agent-shell-hq")
     :config
     (evil-set-initial-state 'Info-mode 'normal)
     (evil-collection-init))
@@ -2234,20 +2236,25 @@ Load split org/mail modules (tangled to =lisp/*.el=):
 ** Agent Shell: xenodium/agent-shell
 
 =(agent-shell)= provides a native Emacs shell for interacting with LLM
-agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]), including Claude Agent
-(formerly Claude Code). Requires =claude-agent-acp= on =PATH= (see
-Dependencies above) and a =claude= login (run =claude= once outside
-Emacs to authenticate).
+agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]), configured by default to use
+[[https://opencode.ai][OpenCode]] (with Claude Agent / Claude Code available as an alternative).
 
 #+begin_src emacs-lisp
   (use-package agent-shell
     :straight (:host github :repo "xenodium/agent-shell")
     :after (shell-maker)
-    :commands (agent-shell agent-shell-anthropic-start-claude-code)
+    :commands (agent-shell
+               agent-shell-new-shell
+               agent-shell-opencode-start-agent
+               agent-shell-anthropic-start-claude-code)
     :init
-    (my-launchers "s" 'agent-shell-anthropic-start-claude-code)
+    (my-launchers
+     "s" 'agent-shell
+     "S" 'agent-shell-new-shell)
 
     :custom
+    (agent-shell-preferred-agent-config 'opencode)
+    (agent-shell-opencode-default-model-id "openrouter/google/gemini-3.7-flash")
     (agent-shell-anthropic-authentication
      (agent-shell-anthropic-make-authentication :login t))
 
@@ -2260,6 +2267,22 @@ Emacs to authenticate).
   	    (lambda ()
   	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
   		(evil-emacs-state)))))
+#+end_src
+
+*** agent-shell-knockknock: in-Emacs notifications
+
+=(agent-shell-knockknock)= displays notifications within Emacs when an
+agent requests permission or completes a turn while its buffer is in the
+background, and offers a transient =RET= keybinding to jump to the session.
+
+#+begin_src emacs-lisp
+  (use-package knockknock
+    :straight (:host github :repo "konrad1977/knockknock"))
+
+  (use-package agent-shell-knockknock
+    :straight (:host github :repo "xenodium/agent-shell-knockknock")
+    :after (agent-shell knockknock)
+    :hook (agent-shell-mode . agent-shell-knockknock-mode))
 #+end_src
 
 *** agent-shell-hq: heads-up display and peek
@@ -2278,7 +2301,12 @@ installs them.
     :straight t)
 
   (use-package persp-mode
-    :straight t)
+    :straight t
+    :custom
+    (persp-auto-resume-time -1)
+    (persp-auto-save-opt 0)
+    :config
+    (persp-mode 1))
 
   (use-package agent-shell-hq
     :straight (:host github :repo "SreenivasVRao/agent-shell-hq")
