@@ -136,6 +136,11 @@ Define variables specific to this configuration.
 
 #+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
   ;;; core.el --- early definitions, tangled from README.org -*- lexical-binding: t; -*-
+  (defgroup hogmacs nil
+    "Hogmacs configuration customization group."
+    :group 'convenience
+    :prefix "my-")
+
   ;; NOTE: `org/` is expected to exist under this dir.
   (defvar my-sync-dir (expand-file-name "~/Sync")
     "The path to my synchronized directories.")
@@ -176,6 +181,9 @@ low. Increase to 100MB:
 =straight= has to be bootstrapped on the initial run.
 
 #+begin_src emacs-lisp :tangle ./lisp/core.el :mkdirp yes
+  ;; Prefer built-in org rather than straight downloading a development build
+  (setq straight-fix-org nil)
+
   ;; bootstrap the pkg manager
   (defvar bootstrap-version)
   (let ((bootstrap-file
@@ -192,6 +200,9 @@ low. Increase to 100MB:
         (goto-char (point-max))
         (eval-print-last-sexp)))
     (load bootstrap-file nil 'nomessage))
+
+  ;; Register org as built-in so downstream dependencies do not clone it
+  (straight-register-package 'org)
 #+end_src
 
 *** Configure straight + use-package
@@ -514,11 +525,13 @@ Greatly increase the disk space limits granted Emacs undo history:
 
   (defcustom my-global-leader-key "SPC"
     "Global leader key, accessible from any mode."
-    :type 'string)
+    :type 'string
+    :group 'hogmacs)
 
   (defcustom my-local-leader-key ","
     "Local leader key, specific to the current mode."
-    :type 'string)
+    :type 'string
+    :group 'hogmacs)
 
   (use-package general
     :config
@@ -1820,6 +1833,7 @@ Use =eldoc-box= to place eldoc info in a floating frame.
 
 #+begin_src emacs-lisp
   (use-package eldoc
+    :straight nil
     :config
     (setq eldoc-display-functions '(eldoc-display-in-buffer)))
 
@@ -2026,7 +2040,7 @@ Email is handled by the =mu= backend and =mu4e= frontend.
                  (smtpmail-smtp-service . 465)))))
 
 
-    (require 'mu4e-contrib)
+    (require 'mu4e-contrib nil t)
 
     ;; Configure Vars
     (setq-default
@@ -2246,6 +2260,36 @@ Emacs to authenticate).
   	    (lambda ()
   	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
   		(evil-emacs-state)))))
+#+end_src
+
+*** agent-shell-hq: heads-up display and peek
+
+=(agent-shell-hq)= adds a sidebar (=agent-shell-hq-toggle=) and a
+posframe switcher (=agent-shell-hq-peek=) for jumping between
+multiple =agent-shell= sessions, plus =agent-shell-hq-label= to
+auto-title a session from its buffer contents. =posframe= and
+=persp-mode= are transitive dependencies pulled in by its =toggle=
+and =peek= modules but aren't declared in the top-level package
+header, so they're pinned explicitly below to make sure straight
+installs them.
+
+#+begin_src emacs-lisp
+  (use-package posframe
+    :straight t)
+
+  (use-package persp-mode
+    :straight t)
+
+  (use-package agent-shell-hq
+    :straight (:host github :repo "SreenivasVRao/agent-shell-hq")
+    :after (agent-shell)
+    :commands (agent-shell-hq-toggle agent-shell-hq-peek agent-shell-hq-label)
+    :init
+    (my-launchers "h" 'agent-shell-hq-toggle)
+    (my-launchers "p" 'agent-shell-hq-peek)
+
+    :custom
+    (agent-shell-hq-label-command '("claude" "-p" "--model" "haiku")))
 #+end_src
 
 ** RSS: elfeed
@@ -2476,33 +2520,16 @@ state, with the check noted.
 
 ** STRT [#B] Consistently use my-with-*-leader
 
-** TODO [#A] Pin Org — straight is shadowing the built-in with a dev build
+** DONE [#A] Pin Org — straight is shadowing the built-in with a dev build
 
-   Despite =(use-package org :straight nil)=, a dependency pulls Org in
-   through straight, so the Org actually loaded is
-   =straight/build/org/org.el= reporting version =10.0-pre= — an
-   unreleased development branch — rather than the 9.7.x that ships with
-   Emacs 30.2. This drives the agenda and capture targets in
-   =~/Sync/org=, so a regression here costs real notes.
+   Configured =(setq straight-fix-org nil)= and =(straight-register-package 'org)=
+   in [[*Bootstrap straight][Bootstrap straight]] so straight uses the built-in Org bundled with
+   Emacs rather than pulling an unreleased development branch.
 
-   - [ ] Identify which package declares the =org= dependency
-     (=org-super-agenda=, =ox-hugo=, =elfeed-org=, =org-pomodoro= are
-     the candidates)
-   - [ ] Either pin Org to a release tag in
-     =straight/versions/default.el=, or forbid the straight build so the
-     built-in wins
-   - [ ] Verify with =(find-library-name "org")= and =(org-version)=
+** DONE [#B] eldoc is also shadowed by a straight build
 
-** TODO [#B] eldoc is also shadowed by a straight build
-
-   =(use-package eldoc)= has no =:straight nil=, so ELPA's =eldoc= is
-   built and loaded instead of the one bundled with Emacs 30.2
-   (=find-library-name= resolves to =straight/build/eldoc/eldoc.el=).
-   Mixing a bundled core library with an ELPA copy is a known source of
-   subtle breakage.
-
-   - [ ] Decide whether anything actually needs the newer =eldoc=; if
-     not, add =:straight nil=
+   Added =:straight nil= to =(use-package eldoc)= ([[*Eldoc][Eldoc]]) to prevent
+   straight from fetching ELPA's eldoc over the built-in Emacs version.
 
 ** TODO [#C] my-open-ipython-*-repl would break under byte-compilation
 
