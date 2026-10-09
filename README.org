@@ -2282,6 +2282,7 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
 
     :custom
     (agent-shell-preferred-agent-config 'opencode)
+    (agent-shell-session-strategy 'new)
     (agent-shell-opencode-default-model-id "openrouter/deepseek/deepseek-v4-flash")
     (agent-shell-anthropic-authentication
      (agent-shell-anthropic-make-authentication :login t))
