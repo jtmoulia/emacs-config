@@ -316,6 +316,27 @@ Various editor tweaks. Up the error level, auto-close delimiters, and disable me
   (setq ring-bell-function 'ignore)
 #+end_src
 
+** Dired
+
+Configuration for the =dired= file manager. Unbind =SPC= so the global
+Evil leader key functions inside Dired buffers.
+
+#+begin_src emacs-lisp
+  (use-package dired
+    :straight nil
+    :defer t
+    :config
+    (define-key dired-mode-map (kbd "SPC") nil)
+    (define-key dired-mode-map " " nil)
+    (with-eval-after-load 'evil-collection
+      (evil-collection-define-key 'normal 'dired-mode-map (kbd "SPC") nil)
+      (evil-collection-define-key 'normal 'dired-mode-map " " nil))
+    (add-hook 'dired-mode-hook
+              (lambda ()
+                (define-key dired-mode-map (kbd "SPC") nil)
+                (define-key dired-mode-map " " nil))))
+#+end_src
+
 ** Backup Files
 
 Backup and temporary files are stored in
@@ -2241,7 +2262,7 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
 
 #+begin_src emacs-lisp
   (use-package agent-shell
-    :straight (:host github :repo "xenodium/agent-shell")
+    :straight (:host github :repo "jtmoulia/agent-shell" :branch "master")
     :after (shell-maker)
     :commands (agent-shell
                agent-shell-new-shell
@@ -2254,7 +2275,7 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
 
     :custom
     (agent-shell-preferred-agent-config 'opencode)
-    (agent-shell-opencode-default-model-id "openrouter/google/gemini-3.7-flash")
+    (agent-shell-opencode-default-model-id "openrouter/deepseek/deepseek-v4-flash")
     (agent-shell-anthropic-authentication
      (agent-shell-anthropic-make-authentication :login t))
 
@@ -2266,7 +2287,31 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
     (add-hook 'diff-mode-hook
   	    (lambda ()
   	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
-  		(evil-emacs-state)))))
+  		(evil-emacs-state))))
+
+    ;; Guard against runaway minibuffer loading spinners by auto-timing out after 20s
+    (with-eval-after-load 'agent-shell-active-message
+      (advice-add 'agent-shell-active-message-show :filter-return
+                  (lambda (active-message)
+                    (run-at-time 20 nil
+                                 (lambda (msg)
+                                   (agent-shell-active-message-hide :active-message msg))
+                                 active-message)
+                    active-message)))
+
+    ;; Auto-recover if remote ACP process restarts and signals "session not found" (-32602)
+    (defun my-agent-shell-auto-recover-session (orig-fn &rest args)
+      (let ((handler (apply orig-fn args)))
+        (lambda (acp-error raw-message)
+          (let ((msg (or (map-elt acp-error 'message) "")))
+            (if (and (equal (map-elt acp-error 'code) -32602)
+                     (string-match-p "session not found" msg))
+                (progn
+                  (message "Session lost on remote host, auto-restarting...")
+                  (agent-shell-restart))
+              (funcall handler acp-error raw-message))))))
+
+    (advice-add 'agent-shell--make-error-handler :around #'my-agent-shell-auto-recover-session))
 #+end_src
 
 *** agent-shell-knockknock: in-Emacs notifications
@@ -2277,12 +2322,128 @@ background, and offers a transient =RET= keybinding to jump to the session.
 
 #+begin_src emacs-lisp
   (use-package knockknock
-    :straight (:host github :repo "konrad1977/knockknock"))
+    :straight (:host github :repo "konrad1977/knockknock")
+    :custom
+    (knockknock-poshandler #'posframe-poshandler-frame-top-right-corner)
+    (knockknock-border-width 3)
+    (knockknock-border-color "#ff79c6")
+    (knockknock-background-color "#1e1f29")
+    (knockknock-svg-min-width 360)
+    (knockknock-svg-icon-size 36))
 
   (use-package agent-shell-knockknock
     :straight (:host github :repo "xenodium/agent-shell-knockknock")
     :after (agent-shell knockknock)
-    :hook (agent-shell-mode . agent-shell-knockknock-mode))
+    :custom
+    (agent-shell-knockknock-duration 8)
+    :hook (agent-shell-mode . agent-shell-knockknock-mode)
+    :config
+    (defun my-agent-shell-knockknock--format-title (event default-title)
+      "Format a notification title including the agent and action."
+      (let* ((buf (current-buffer))
+             (agent-name (or (map-nested-elt (buffer-local-value 'agent-shell--state buf)
+                                             '(:agent-config :mode-line-name))
+                             "Agent")))
+        (format "%s: %s" agent-name default-title)))
+
+    (defun my-agent-shell-knockknock--on-permission-request (event)
+      (let* ((buf (current-buffer))
+             (kind (capitalize (or (map-nested-elt event '(:data :tool-call :kind)) "Permission")))
+             (title (my-agent-shell-knockknock--format-title event kind))
+             (tool-msg (agent-shell-knockknock--format-permission-message
+                        (map-nested-elt event '(:data :tool-call)))))
+        (unless (agent-shell-knockknock--shell-visible-p buf)
+          (knockknock-notify
+           :title title
+           :message (format "%s\n[%s]" tool-msg (buffer-name buf))
+           :icon-file (agent-shell-knockknock--icon-file buf)
+           :duration agent-shell-knockknock-duration)
+          (agent-shell-knockknock--install-ret-binding buf))))
+
+    (defun my-agent-shell-knockknock--on-turn-complete (event)
+      (let* ((buf (current-buffer))
+             (status (if (equal (map-nested-elt event '(:data :stop-reason)) "end_turn")
+                         "Ready"
+                       "Failed"))
+             (title (my-agent-shell-knockknock--format-title event status)))
+        (unless (agent-shell-knockknock--shell-visible-p buf)
+          (knockknock-notify
+           :title title
+           :message (buffer-name buf)
+           :icon-file (agent-shell-knockknock--icon-file buf)
+           :duration agent-shell-knockknock-duration)
+          (agent-shell-knockknock--install-ret-binding buf))))
+
+    (advice-add 'agent-shell-knockknock--on-permission-request :override #'my-agent-shell-knockknock--on-permission-request)
+    (advice-add 'agent-shell-knockknock--on-turn-complete :override #'my-agent-shell-knockknock--on-turn-complete))
+#+end_src
+
+*** agent-shell-tramp: remote session support
+
+=(agent-shell-tramp)= connects =agent-shell= to remote environments over
+TRAMP, translating paths between remote-local format and Emacs TRAMP paths.
+
+#+begin_src emacs-lisp
+  (use-package tramp
+    :straight nil
+    :defer t
+    :config
+    ;; Ensure remote shell PATH (e.g. ~/.local/bin, ~/bin) is searched by TRAMP
+    (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
+    ;; Enable direct async execution with clean raw pipes (disable PTY echo)
+    (add-to-list 'tramp-connection-properties (list nil "direct-async-process" t))
+    (when-let ((ssh-entry (assoc "ssh" tramp-methods)))
+      (setf (cadr (assoc 'tramp-direct-async (cdr ssh-entry))) (list "-T"))))
+
+  (use-package agent-shell-tramp
+    :straight (:host github :repo "junyi-hou/agent-shell-tramp")
+    :after (agent-shell tramp)
+    :config
+    (agent-shell-tramp-mode 1))
+#+end_src
+
+*** agent-shell-bookmark: bookmark support
+
+=(agent-shell-bookmark)= enables bookmarking active =agent-shell= sessions,
+restoring the session, its working directory, and agent type from Emacs bookmarks.
+
+#+begin_src emacs-lisp
+  (use-package agent-shell-bookmark
+    :straight (:host github :repo "dcluna/agent-shell-bookmark")
+    :after (agent-shell bookmark))
+#+end_src
+
+*** Directory & Project Launchers
+
+Configure default project directories and an interactive launcher (=SPC o d=)
+to start an agent in selected directories, Projectile projects, or bookmarks.
+
+#+begin_src emacs-lisp
+  (defcustom my-agent-shell-directories
+    '("~/src/hogmacs"
+      "~/src/hoglog"
+      "/ssh:sam:/home/jtmoulia/")
+    "Default directories and TRAMP paths to launch agent-shell in."
+    :type '(repeat string)
+    :group 'hogmacs)
+
+  (defun my-agent-shell-in-directory (dir)
+    "Launch an agent-shell in DIR, prompting from default directories, projects, and bookmarks."
+    (interactive
+     (list
+      (let* ((proj-dirs (when (bound-and-true-p projectile-known-projects)
+                          projectile-known-projects))
+             (bm-dirs (delq nil
+                            (mapcar (lambda (bm)
+                                      (let ((f (bookmark-get-filename bm)))
+                                        (when (and f (file-directory-p f)) f)))
+                                    bookmark-alist)))
+             (candidates (delete-dups (append my-agent-shell-directories proj-dirs bm-dirs))))
+        (completing-read "Run agent in directory: " candidates nil t nil nil (car-safe candidates)))))
+    (let ((default-directory (file-name-as-directory (expand-file-name dir))))
+      (agent-shell)))
+
+  (my-launchers "d" 'my-agent-shell-in-directory)
 #+end_src
 
 *** agent-shell-hq: heads-up display and peek
@@ -2309,15 +2470,45 @@ installs them.
     (persp-mode 1))
 
   (use-package agent-shell-hq
-    :straight (:host github :repo "SreenivasVRao/agent-shell-hq")
+    :straight (:host github :repo "jtmoulia/agent-shell-hq" :branch "dev")
     :after (agent-shell)
-    :commands (agent-shell-hq-toggle agent-shell-hq-peek agent-shell-hq-label)
+    :commands (agent-shell-hq-toggle
+               agent-shell-hq-toggle-dwim
+               agent-shell-hq-peek
+               agent-shell-hq-label
+               agent-shell-hq-set-layout)
     :init
-    (my-launchers "h" 'agent-shell-hq-toggle)
+    (my-launchers "h" 'agent-shell-hq-toggle-dwim)
     (my-launchers "p" 'agent-shell-hq-peek)
+    ;; Ensure agent-shell-hq buffers immediately start in Emacs state
+    (with-eval-after-load 'evil
+      (add-to-list 'evil-buffer-regexps '(" \\*agent-shell-hq-.*" . emacs))
+      (add-to-list 'evil-buffer-regexps '("\\*agent-shell-hq-.*" . emacs)))
 
     :custom
-    (agent-shell-hq-label-command '("claude" "-p" "--model" "haiku")))
+    (agent-shell-hq-layout 'host)
+    (agent-shell-hq-label-command '("claude" "-p" "--model" "haiku"))
+
+    :config
+    ;; Bind SPC to Evil leader and l to select/enter in agent-shell-hq maps
+    (with-eval-after-load 'agent-shell-hq-toggle
+      (define-key agent-shell-hq-toggle-map (kbd "SPC")
+                  (lookup-key evil-normal-state-map (kbd "SPC")))
+      (define-key agent-shell-hq-toggle-map (kbd "l") #'agent-shell-hq-toggle-select)
+      (define-key agent-shell-hq-toggle-map (kbd "o") #'agent-shell-hq-set-layout)
+      (define-key agent-shell-hq-toggle-map (kbd "L") #'agent-shell-hq-set-layout))
+    (with-eval-after-load 'agent-shell-hq-peek
+      (define-key agent-shell-hq-peek-map (kbd "SPC")
+                  (lookup-key evil-normal-state-map (kbd "SPC")))
+      (define-key agent-shell-hq-peek-map (kbd "l") #'agent-shell-hq-peek-select)
+      (define-key agent-shell-hq-peek-map (kbd "o") #'agent-shell-hq-peek-set-layout)
+      (define-key agent-shell-hq-peek-map (kbd "L") #'agent-shell-hq-peek-set-layout))
+
+    ;; Bind "g h" in agent-shell buffers to jump to HQ sidebar
+    (with-eval-after-load 'agent-shell
+      (evil-define-key 'normal agent-shell-mode-map "gh" #'agent-shell-hq-toggle-dwim)
+      (evil-define-key 'normal agent-shell-viewport-view-mode-map "gh" #'agent-shell-hq-toggle-dwim)
+      (evil-define-key 'normal agent-shell-viewport-edit-mode-map "gh" #'agent-shell-hq-toggle-dwim)))
 #+end_src
 
 ** RSS: elfeed

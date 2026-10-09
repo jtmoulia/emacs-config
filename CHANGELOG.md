@@ -7,24 +7,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Added `SPC o d` launcher (`my-agent-shell-in-directory`) with `my-agent-shell-directories` for launching agents in favorite directories, Projectile projects, or bookmarks.
+- Bound `o` and `L` in `agent-shell-hq` sidebar and peek to switch outline layouts.
+- Integrated `agent-shell-bookmark` to enable bookmarking and restoring `agent-shell` sessions from Emacs bookmarks.
+- Bound `g h` in `agent-shell` and viewport buffers to jump to HQ sidebar via `agent-shell-hq-toggle-dwim`.
+- Bound `l` in `agent-shell-hq` sidebar and peek to select/enter current session.
+- Integrated `agent-shell-tramp` to seamlessly drive remote `agent-shell` sessions over TRAMP.
 - Integrated `agent-shell-hq` with session switching (`SPC o p`), sidebar toggle (`SPC o h`), and automatic session titling via Claude Haiku.
 - Integrated `agent-shell-knockknock` with `knockknock` for in-Emacs notifications on tool permissions and turn completion.
+- Added `dired` configuration unbinding `SPC` in normal state to preserve global Evil leader functionality.
 - Pinned `posframe` and `persp-mode` dependencies for `agent-shell-hq`.
 - Defined `hogmacs` customization group (`defgroup`) for configuration options.
 - Added `SPC o S` launcher to start a new `agent-shell` session (`agent-shell-new-shell`).
 
 ### Changed
-- Pointed `evil-collection` to `jtmoulia/evil-collection` (`agent-shell-hq` branch) for native `agent-shell-hq` Evil keybindings and `agent-shell` improvements.
+- Configured `agent-shell-hq-layout` to default to `'host'` view grouping.
+- Pointed `agent-shell-hq` straight recipe to `jtmoulia/agent-shell-hq` (`dev` branch).
+- Pointed `agent-shell` straight recipe to `jtmoulia/agent-shell` (`master` branch) to pull in OpenClaw support.
+- Pointed `SPC o h` launcher to `agent-shell-hq-toggle-dwim` for smart focus/toggle behavior.
+- Enhanced `agent-shell-knockknock` notifications to display originating agent name (`OpenCode`, `Claude Code`) and session buffer title in alerts.
+- Styled `knockknock` notifications with high-contrast Dracula border (`#ff79c6`), top-right frame anchoring (`posframe-poshandler-frame-top-right-corner`), larger SVG icons (36px), and extended 8s duration.
 - Configured `agent-shell` default agent to OpenCode via `agent-shell-preferred-agent-config 'opencode'`, making `SPC o s` open/switch to OpenCode and `SPC o S` create a new OpenCode session.
-- Configured `agent-shell-opencode-default-model-id` to `"google/gemini-3.7-flash"` (fast, low-cost reasoning model).
+- Configured `agent-shell-opencode-default-model-id` to `"deepseek/deepseek-v4-flash"` (ultra-low-cost, high-speed reasoning model).
 - Configured Straight to prefer built-in Org (`straight-fix-org nil` and `straight-register-package 'org'`) to prevent shadowing built-in Org with upstream dev builds.
 - Set `eldoc` to `:straight nil` to use the built-in Emacs version rather than building from ELPA.
 - Specified `:group 'hogmacs` for `my-global-leader-key` and `my-local-leader-key` `defcustom` variables.
 
 ### Fixed
+- Added auto-reconnect recovery when remote ACP process restarts and signals "session not found" (`-32602`).
+- Fixed remote `agent-shell` over TRAMP failing to communicate with ACP agents by enabling `direct-async-process` and `-T` (disabling remote PTY line discipline / echo).
 - Protected `(require 'mu4e-contrib)` with `noerror` (`nil t`) to prevent load failures on modern `mu` / `mu4e` releases where contrib is omitted or merged.
 - Fixed `agent-shell-hq-toggle` failing with uninitialized `persp-mode` table by enabling `persp-mode` on load.
-- Fixed `agent-shell-hq-peek` and `agent-shell-hq-toggle` keybindings being intercepted by Evil normal mode using `evil-make-overriding-map` and `evil-buffer-regexps`.
+- Fixed `agent-shell-hq` sidebar and peek capturing `SPC` (scroll-up) by unmapping `SPC` to preserve Evil global leader functionality.
 - Fixed erratic font size resets on child frame / posframe creation by scoping `my-set-frame-font` to graphical non-child frames and using `default-frame-alist`.
 
 ## [2026-02-22]
