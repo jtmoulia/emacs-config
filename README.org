@@ -2261,6 +2261,13 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
 [[https://opencode.ai][OpenCode]] (with Claude Agent / Claude Code available as an alternative).
 
 #+begin_src emacs-lisp
+  ;; Develop agent-shell from ~/src/agent-shell: straight/repos/agent-shell-dev
+  ;; is a symlink to that checkout. Revert by deleting this form plus the
+  ;; symlink and running M-x straight-rebuild-package on agent-shell.
+  (straight-override-recipe
+   '(agent-shell :type git :host github :repo "xenodium/agent-shell"
+                 :local-repo "agent-shell-dev"))
+
   (use-package agent-shell
     :straight (:host github :repo "jtmoulia/agent-shell" :branch "master")
     :after (shell-maker)
