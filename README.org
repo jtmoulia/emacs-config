@@ -2400,7 +2400,7 @@ TRAMP, translating paths between remote-local format and Emacs TRAMP paths.
     (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
     ;; Enable direct async execution with clean raw pipes (disable PTY echo)
     (add-to-list 'tramp-connection-properties (list nil "direct-async-process" t))
-    (when-let ((ssh-entry (assoc "ssh" tramp-methods)))
+    (when-let* ((ssh-entry (assoc "ssh" tramp-methods)))
       (setf (cadr (assoc 'tramp-direct-async (cdr ssh-entry))) (list "-T"))))
 
   (use-package agent-shell-tramp
@@ -2648,7 +2648,7 @@ TOOT TOOT! Configuration for the ActivityPub =(mastodon)= network.
     (defun my-org-mastodon-store-link ()
       "Store a link to the current mastodon buffer."
       (when (eq major-mode 'mastodon-mode)
-        (when-let ((id (mastodon-tl--property 'base-item-id)))
+        (when-let* ((id (mastodon-tl--property 'base-item-id)))
           (org-store-link-props :type "mastodon"
     			    :link (concat "mastodon:" id)
     			    :description (concat "mastodon toot #" id)))))
