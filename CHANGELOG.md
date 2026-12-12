@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Integrated `ghostel` terminal emulator (with `ghostel-eshell` visual-command support and `evil-ghostel` Evil integration) on `SPC t`, replacing `vterm` and `eat`.
+- Integrated `agent-shell-pi` (`M-x agent-shell-pi-start-agent`) to drive the local `pi` coding agent (with `~/src/mypi` extensions) via the `pi-acp` ACP adapter.
 - Added `SPC o d` launcher (`my-agent-shell-in-directory`) with `my-agent-shell-directories` for launching agents in favorite directories, Projectile projects, or bookmarks.
 - Bound `o` and `L` in `agent-shell-hq` sidebar and peek to switch outline layouts.
 - Integrated `agent-shell-bookmark` to enable bookmarking and restoring `agent-shell` sessions from Emacs bookmarks.
@@ -24,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Configured `agent-shell-hq-layout` to default to `'host'` view grouping.
 - Pointed `agent-shell-hq` straight recipe to `jtmoulia/agent-shell-hq` (`dev` branch).
-- Pointed `agent-shell` straight recipe to `jtmoulia/agent-shell` (`master` branch) to pull in OpenClaw support.
+- Pointed `agent-shell` straight recipe back to `xenodium/agent-shell` (`main` branch) now that OpenClaw support merged upstream.
 - Pointed `SPC o h` launcher to `agent-shell-hq-toggle-dwim` for smart focus/toggle behavior.
 - Enhanced `agent-shell-knockknock` notifications to display originating agent name (`OpenCode`, `Claude Code`) and session buffer title in alerts.
 - Styled `knockknock` notifications with high-contrast Dracula border (`#ff79c6`), top-right frame anchoring (`posframe-poshandler-frame-top-right-corner`), larger SVG icons (36px), and extended 8s duration.

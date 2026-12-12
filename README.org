@@ -31,6 +31,7 @@ This configuration orchestrates some external packages:
   - isync
 - AI Agents
   - claude-agent-acp: ACP bridge for Claude Agent, used by =agent-shell=
+  - pi-acp: ACP bridge for =pi= (including =~/src/mypi= extensions), used by =agent-shell=
 
 On Arch linux they can be installed using =pikaur= (note some packages
 are in the AUR):
@@ -39,10 +40,10 @@ are in the AUR):
   pikaur -Syu ripgrep ttf-fira-code 1password-cli mu python-pyright jupyter-console
 #+end_src
 
-=claude-agent-acp= is installed via npm:
+=claude-agent-acp= and =pi-acp= are installed via npm:
 
 #+begin_src sh
-  npm install -g @agentclientprotocol/claude-agent-acp
+  npm install -g @agentclientprotocol/claude-agent-acp pi-acp
 #+end_src
 
 *** Initial Commands
@@ -64,7 +65,7 @@ Install is via =~/.dotfiles= (symlinks =init.el= and =lisp/= to =~/.config/emacs
   ln -s ~/src/hogmacs/init.el ~/.config/emacs/init.el
   ln -s ~/src/hogmacs/lisp ~/.config/emacs/lisp
   pikaur -Syu ripgrep ttf-fira-code 1password-cli mu python-pyright jupyter-console
-  npm install -g @agentclientprotocol/claude-agent-acp
+  npm install -g @agentclientprotocol/claude-agent-acp pi-acp
   emacs --batch -l org --eval '(org-babel-tangle-file "~/src/hogmacs/README.org")'
   # first start needs network for straight; then:
   emacsclient --eval '(load-file user-init-file)' # or systemctl --user restart emacs
@@ -987,7 +988,7 @@ Using =ripgrep= to search across multiple files.
   (use-package ripgrep)
 #+End_src
 
-** vterm & eshell & eat
+** ghostel & eshell
 
 Leading with some configuration for eshell
 
@@ -2275,12 +2276,13 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
                  :local-repo "agent-shell-dev"))
 
   (use-package agent-shell
-    :straight (:host github :repo "jtmoulia/agent-shell" :branch "master")
+    :straight (:host github :repo "xenodium/agent-shell" :branch "main")
     :after (shell-maker)
     :commands (agent-shell
                agent-shell-new-shell
                agent-shell-opencode-start-agent
-               agent-shell-anthropic-start-claude-code)
+               agent-shell-anthropic-start-claude-code
+               agent-shell-pi-start-agent)
     :init
     (my-launchers
      "s" 'agent-shell
@@ -2327,6 +2329,14 @@ agents via the Agent Client Protocol ([[https://agentclientprotocol.com][ACP]]),
 
     (advice-add 'agent-shell--make-error-handler :around #'my-agent-shell-auto-recover-session))
 #+end_src
+
+*** agent-shell-pi: =pi= coding agent
+
+=(agent-shell-pi-start-agent)= starts the local =pi= coding agent over ACP
+via the =pi-acp= adapter (=npm install -g pi-acp=). =pi= runs in RPC mode,
+so the =~/src/mypi= extensions load exactly as in the terminal. No API key
+configuration is needed in Emacs; authenticate once via =pi-acp
+--terminal-login= (or =pi /login= in a terminal).
 
 *** agent-shell-knockknock: in-Emacs notifications
 
