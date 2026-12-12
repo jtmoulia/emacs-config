@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Integrated `ghostel` terminal emulator (with `ghostel-eshell` visual-command support and `evil-ghostel` Evil integration) on `SPC t`, replacing `vterm` and `eat`.
 - Added `SPC o d` launcher (`my-agent-shell-in-directory`) with `my-agent-shell-directories` for launching agents in favorite directories, Projectile projects, or bookmarks.
 - Bound `o` and `L` in `agent-shell-hq` sidebar and peek to switch outline layouts.
 - Integrated `agent-shell-bookmark` to enable bookmarking and restoring `agent-shell` sessions from Emacs bookmarks.
@@ -32,6 +33,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Configured Straight to prefer built-in Org (`straight-fix-org nil` and `straight-register-package 'org'`) to prevent shadowing built-in Org with upstream dev builds.
 - Set `eldoc` to `:straight nil` to use the built-in Emacs version rather than building from ELPA.
 - Specified `:group 'hogmacs` for `my-global-leader-key` and `my-local-leader-key` `defcustom` variables.
+- Retargeted popper reference buffers from `*vterm*` to `*ghostel*`.
+
+### Removed
+- Removed `vterm` and `eat` terminal emulators in favor of `ghostel`.
 
 ### Fixed
 - Added auto-reconnect recovery when remote ACP process restarts and signals "session not found" (`-32602`).

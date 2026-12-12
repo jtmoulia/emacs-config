@@ -1012,18 +1012,24 @@ Leading with some configuration for eshell
     (my-launchers "E" 'my-eshell-here))
 #+end_src
 
-Configuring third party terminal alternatives:
+Configuring third party terminal alternatives (=ghostel= replaces =vterm= /=eat=):
 
 #+begin_src emacs-lisp
-  (use-package vterm
+  (use-package ghostel
     :config
-    (my-launchers "t" 'vterm)
-    (define-key vterm-mode-map (kbd "M-p") 'vterm--self-insert))
+    (my-launchers "t" 'ghostel))
 
-  (use-package eat
+  ;; Run eshell visual commands in a ghostel buffer (replaces eat-eshell-mode)
+  (use-package ghostel-eshell
+    :straight ghostel
+    :hook (eshell-load . ghostel-eshell-visual-command-mode)
     :config
-    (eat-eshell-mode 1)
     (setq eshell-visual-commands '()))
+
+  ;; Evil integration: route keys to the terminal in insert state
+  (use-package evil-ghostel
+    :after (ghostel evil)
+    :hook (ghostel-mode . evil-ghostel-mode))
 #+end_src
 
 ** Org Mode
@@ -1583,7 +1589,7 @@ out of hand.
   	  "\\*Python\\*"
   	  "\\*tex-shell\\*"
   	  "\\*eldoc\\*"
-  	  "\\*vterm\\*"
+  	  "\\*ghostel\\*"
   	  "\\*pytest\\*.*"
   	  "\\*SQL: .*\\*"
   	  "magit-process.*"
