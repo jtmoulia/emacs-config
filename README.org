@@ -1020,12 +1020,11 @@ Configuring third party terminal alternatives (=ghostel= replaces =vterm= /=eat=
     :config
     (my-launchers "t" 'ghostel))
 
-  ;; Run eshell visual commands in a ghostel buffer (replaces eat-eshell-mode)
+  ;; Run eshell visual commands (vim, htop, ...) in a ghostel buffer
+  ;; (replaces eat-eshell-mode)
   (use-package ghostel-eshell
     :straight ghostel
-    :hook (eshell-load . ghostel-eshell-visual-command-mode)
-    :config
-    (setq eshell-visual-commands '()))
+    :hook (eshell-load . ghostel-eshell-visual-command-mode))
 
   ;; Evil integration: route keys to the terminal in insert state
   (use-package evil-ghostel
