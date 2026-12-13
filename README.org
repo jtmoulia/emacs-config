@@ -852,17 +852,67 @@ Load the split completion module (tangled to =lisp/completion.el=):
   (my-load-module "completion")
 #+end_src
 
-** Folding: hideshow
+** Folding: hideshow (fallback) + treesit-fold (global)
 
-Use the built-in =hideshow= for code folding across programming modes,
-e.g. python-mode (replacing =origami=, which pulled in the obsolete =cl=
-library). Evil's =z= fold keys (=za=, =zo=, =zc=, =zR=, =zm=) dispatch to
-hideshow blocks when =hs-minor-mode= is active.
+The built-in =hideshow= covers code folding in every programming mode
+(=hs-minor-mode= below). On top of it, =treesit-fold= provides accurate
+syntax-tree folding wherever a tree-sitter parser is active, enabled
+globally; Evil's =z= fold keys (=za=, =zo=, =zc=, =zR=, =zm=) dispatch to
+whichever backend is active. (Replaces =origami=, which pulled in the
+obsolete =cl= library.)
 
 #+begin_src emacs-lisp
   (use-package hideshow
     :straight nil
     :hook (prog-mode . hs-minor-mode))
+
+  (use-package treesit-fold
+    :straight (treesit-fold :type git
+                            :host github
+                            :repo "emacs-tree-sitter/treesit-fold"
+                            :branch "master")
+    :custom
+    (treesit-fold-line-count-show t)
+    :config
+    (global-treesit-fold-mode 1))
+
+  ;; Tree-sitter grammar sources and *-ts-mode remaps so treesit-fold
+  ;; (and other tree-sitter features) activate. Install any missing
+  ;; grammars with =M-x my-treesit-install-grammars=.
+  (use-package treesit
+    :straight nil
+    :custom
+    (treesit-language-source-alist
+     '((bash "https://github.com/tree-sitter/tree-sitter-bash")
+       (c "https://github.com/tree-sitter/tree-sitter-c")
+       (go "https://github.com/tree-sitter/tree-sitter-go")
+       (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
+       (json "https://github.com/tree-sitter/tree-sitter-json")
+       (python "https://github.com/tree-sitter/tree-sitter-python")
+       (rust "https://github.com/tree-sitter/tree-sitter-rust")
+       (toml "https://github.com/tree-sitter/tree-sitter-toml")
+       (tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
+       (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
+       (yaml "https://github.com/ikatyang/tree-sitter-yaml")))
+    (major-mode-remap-alist
+     '((bash-mode . bash-ts-mode)
+       (c-mode . c-ts-mode)
+       (go-mode . go-ts-mode)
+       (javascript-mode . js-ts-mode)
+       (js-mode . js-ts-mode)
+       (json-mode . json-ts-mode)
+       (python-mode . python-ts-mode)
+       (rust-mode . rust-ts-mode)
+       (toml-mode . toml-ts-mode)
+       (typescript-mode . typescript-ts-mode)
+       (yaml-mode . yaml-ts-mode)))
+    :config
+    (defun my-treesit-install-grammars ()
+      "Install tree-sitter grammars in `treesit-language-source-alist' that are missing."
+      (interactive)
+      (dolist (entry treesit-language-source-alist)
+        (unless (treesit-language-available-p (car entry))
+          (treesit-install-language-grammar (car entry))))))
 #+end_src
 
 ** Spellchecking: flyspell

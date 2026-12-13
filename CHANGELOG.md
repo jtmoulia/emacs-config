@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Integrated `treesit-fold` (`global-treesit-fold-mode` with line counts) for syntax-tree folding, with tree-sitter grammar sources, `*-ts-mode` remaps, and `M-x my-treesit-install-grammars`.
 - Integrated `ghostel` terminal emulator (with `ghostel-eshell` visual-command support and `evil-ghostel` Evil integration) on `SPC t`, replacing `vterm` and `eat`.
 - Integrated `agent-shell-pi` (`M-x agent-shell-pi-start-agent`) to drive the local `pi` coding agent (with `~/src/mypi` extensions) via the `pi-acp` ACP adapter.
 - Added `SPC o d` launcher (`my-agent-shell-in-directory`) with `my-agent-shell-directories` for launching agents in favorite directories, Projectile projects, or bookmarks.
