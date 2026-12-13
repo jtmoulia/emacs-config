@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - Removed `vterm` and `eat` terminal emulators in favor of `ghostel`.
+- Removed `origami` folding in favor of built-in `hideshow` (`hs-minor-mode` in `prog-mode`), eliminating the `Package cl is deprecated` load warning.
 
 ### Fixed
 - Added auto-reconnect recovery when remote ACP process restarts and signals "session not found" (`-32602`).

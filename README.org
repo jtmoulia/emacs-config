@@ -852,14 +852,17 @@ Load the split completion module (tangled to =lisp/completion.el=):
   (my-load-module "completion")
 #+end_src
 
-** Folding: origami
+** Folding: hideshow
 
-Use origami for folding across modes, e.g. python-mode.
+Use the built-in =hideshow= for code folding across programming modes,
+e.g. python-mode (replacing =origami=, which pulled in the obsolete =cl=
+library). Evil's =z= fold keys (=za=, =zo=, =zc=, =zR=, =zm=) dispatch to
+hideshow blocks when =hs-minor-mode= is active.
 
 #+begin_src emacs-lisp
-  (use-package origami
-    :config
-    (global-origami-mode 1))
+  (use-package hideshow
+    :straight nil
+    :hook (prog-mode . hs-minor-mode))
 #+end_src
 
 ** Spellchecking: flyspell
